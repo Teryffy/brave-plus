@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bp-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#409cff" />
+      <stop offset="100%" stop-color="#5856d6" />
+    </linearGradient>
+    <radialGradient id="bp-sheen" cx="0.5" cy="0.06" r="0.68">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bp-grad)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bp-sheen)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5" />
+  <path d="M32 17v30M17 32h30" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
+</svg>

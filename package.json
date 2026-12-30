@@ -1,0 +1,48 @@
+{
+  "name": "brave-plus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Brave+ — image, text, video and tab superpowers for Chromium browsers, designed like a native macOS Tahoe feature.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "npm run typecheck && npm run build:bundle",
+    "build:bundle": "vite build --mode pages && vite build --mode background && vite build --mode content",
+    "watch": "node scripts/watch.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "icons": "node scripts/generate-icons.mjs",
+    "zip": "npm run build && node scripts/zip.mjs",
+    "crx": "npm run zip && node scripts/pack-crx.mjs",
+    "pack": "npm run crx"
+  },
+  "dependencies": {
+    "lucide": "^1.97.0",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^25.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,119 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.option {
+  appearance: none;
+  border: none;
+  margin: 0;
+  width: 100%;
+  padding: 13px 16px;
+  background: transparent;
+  color: var(--bp-text-primary);
+  font-family: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 150ms ease;
+}
+
+.option + .option::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--bp-separator);
+}
+
+.option:hover:not(:disabled) {
+  background: var(--bp-control-bg);
+}
+
+.option[aria-checked='true'] {
+  background: var(--bp-accent-soft);
+}
+
+.option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.radio {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--bp-radius-pill);
+  border: 1.5px solid var(--bp-text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 170ms var(--bp-ease-spring);
+}
+
+.option[aria-checked='true'] .radio {
+  border-color: var(--bp-accent);
+  background: var(--bp-accent);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--bp-radius-pill);
+  background: #ffffff;
+  transform: scale(0);
+  transition: transform 190ms var(--bp-ease-spring);
+}
+
+.option[aria-checked='true'] .dot {
+  transform: scale(1);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--bp-text-secondary);
+}
+
+.badge {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: var(--bp-radius-pill);
+  background: var(--bp-control-bg);
+  color: var(--bp-text-secondary);
+  flex-shrink: 0;
+}
+
+.option[aria-checked='true'] .badge {
+  background: var(--bp-glass-surface-strong);
+  color: var(--bp-accent-text);
+}

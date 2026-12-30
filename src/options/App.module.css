@@ -1,0 +1,265 @@
+.viewport {
+  min-height: 100vh;
+  padding: 28px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.window {
+  width: min(1000px, 100%);
+  min-height: min(760px, calc(100vh - 56px));
+  border-radius: var(--bp-radius-xl);
+  background: var(--bp-glass-surface);
+  backdrop-filter: blur(var(--bp-blur, 34px)) saturate(195%);
+  -webkit-backdrop-filter: blur(var(--bp-blur, 34px)) saturate(195%);
+  border: 1px solid var(--bp-glass-border);
+  box-shadow: var(--bp-shadow-lg), var(--bp-glass-specular);
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* macOS Tahoe Liquid Glass Sidebar */
+.sidebar {
+  background: var(--bp-glass-sidebar);
+  border-right: 1px solid var(--bp-separator);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+}
+
+.brandIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  box-shadow: var(--bp-shadow-sm);
+  flex-shrink: 0;
+}
+
+.brandMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brandName {
+  font-family: var(--bp-font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.brandTag {
+  font-size: 11.5px;
+  color: var(--bp-text-secondary);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.navItem {
+  appearance: none;
+  border: none;
+  margin: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--bp-text-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--bp-ease-spring),
+    color 150ms ease;
+}
+
+.navItem:hover {
+  background: var(--bp-control-bg);
+}
+
+.navItem:active {
+  transform: scale(0.985);
+}
+
+.navItem[aria-current='page'] {
+  background: var(--bp-accent);
+  color: var(--bp-accent-fg, #ffffff);
+  box-shadow: 0 4px 14px var(--bp-accent-soft);
+}
+
+.navBadge {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.navItem[aria-current='page'] .navBadge {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+.sidebarFooter {
+  margin-top: auto;
+  padding: 10px 10px 2px;
+  border-top: 1px solid var(--bp-separator);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--bp-text-tertiary);
+}
+
+/* Main Content Pane */
+.content {
+  padding: 28px 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-family: var(--bp-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.pageSubtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--bp-text-secondary);
+}
+
+.syncPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--bp-radius-pill);
+  background: var(--bp-green-soft);
+  color: var(--bp-green);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.welcomeBanner {
+  border-radius: var(--bp-radius-lg);
+  padding: 16px 18px;
+  background:
+    linear-gradient(135deg, var(--bp-accent-soft), rgba(175, 82, 222, 0.14)),
+    var(--bp-glass-surface-strong);
+  border: 1px solid var(--bp-glass-border);
+  box-shadow: var(--bp-shadow-sm), var(--bp-glass-specular);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.welcomeText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.welcomeTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.welcomeDesc {
+  font-size: 12.5px;
+  color: var(--bp-text-secondary);
+}
+
+.sectionBody {
+  animation: section-in 210ms var(--bp-ease-spring);
+}
+
+@keyframes section-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 780px) {
+  .viewport {
+    padding: 12px;
+  }
+
+  .window {
+    grid-template-columns: 1fr;
+    border-radius: var(--bp-radius-lg);
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--bp-separator);
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+
+  .navItem {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebarFooter {
+    display: none;
+  }
+
+  .content {
+    padding: 20px 18px 28px;
+  }
+}

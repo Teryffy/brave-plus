@@ -1,0 +1,107 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--bp-text-secondary);
+}
+
+.card {
+  border-radius: var(--bp-radius-lg);
+  background: var(--bp-glass-surface);
+  backdrop-filter: blur(var(--bp-blur, 24px)) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--bp-blur, 24px)) saturate(185%);
+  border: 1px solid var(--bp-glass-border);
+  box-shadow: var(--bp-shadow-sm), var(--bp-glass-specular);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+  min-height: 52px;
+  position: relative;
+  transition: background-color 150ms ease;
+}
+
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--bp-separator);
+}
+
+.rowStacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.rowDisabled {
+  opacity: 0.54;
+}
+
+.rowMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.iconBox {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--bp-control-bg);
+  color: var(--bp-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--bp-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.description {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--bp-text-secondary);
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}

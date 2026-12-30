@@ -1,0 +1,176 @@
+import { useState, type SyntheticEvent } from 'react';
+import { BookOpen, Globe, Plus, RotateCcw, Server, SpellCheck, Trash2, X } from 'lucide-react';
+import { Button } from '@/components/Button';
+import { Select } from '@/components/Select';
+import { SettingGroup, SettingRow } from '@/components/SettingGroup';
+import { Toggle } from '@/components/Toggle';
+import { useDictionary } from '@/hooks/useDictionary';
+import { DEFAULT_SETTINGS, type Settings, type SettingsPatch } from '@/storage/schema';
+import styles from './shared.module.css';
+
+interface Props {
+  settings: Settings;
+  patch: (delta: SettingsPatch) => void;
+}
+
+const SPELL_LANGS = [
+  { value: 'auto', label: 'Автоопределение' },
+  { value: 'ru-RU', label: 'Русский (ru-RU)' },
+  { value: 'en-US', label: 'English US (en-US)' },
+  { value: 'en-GB', label: 'English UK (en-GB)' },
+  { value: 'uk-UA', label: 'Українська (uk-UA)' },
+  { value: 'de-DE', label: 'Deutsch (de-DE)' },
+  { value: 'fr', label: 'Français (fr)' },
+  { value: 'es', label: 'Español (es)' },
+  { value: 'pl-PL', label: 'Polski (pl-PL)' },
+];
+
+export function SpellSection({ settings, patch }: Props) {
+  const { words, add, remove, clear } = useDictionary();
+  const [newWord, setNewWord] = useState('');
+  const [serverDraft, setServerDraft] = useState(settings.spell.serverUrl);
+  const disabled = !settings.spell.enabled;
+
+  const onAddWord = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!newWord.trim()) return;
+    void add(newWord);
+    setNewWord('');
+  };
+
+  const commitServer = () => {
+    const candidate = serverDraft.trim();
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        patch({ spell: { serverUrl: parsed.origin } });
+        setServerDraft(parsed.origin);
+        return;
+      }
+    } catch {
+      /* revert invalid URL */
+    }
+    setServerDraft(settings.spell.serverUrl);
+  };
+
+  return (
+    <div className={styles.stack}>
+      <SettingGroup title="Умные исправления (T9)">
+        <SettingRow
+          label="Подсказки при ПКМ на слово с ошибкой"
+          description="Показывает до 3 вариантов замены через LanguageTool и никогда не исправляет текст без вашего клика"
+          icon={<SpellCheck size={17} strokeWidth={1.75} />}
+          control={
+            <Toggle
+              checked={settings.spell.enabled}
+              onChange={(enabled) => patch({ spell: { enabled } })}
+              ariaLabel="Включить умные исправления текста"
+            />
+          }
+        />
+        <SettingRow
+          label="Язык проверки"
+          description="По умолчанию определяется автоматически по алфавиту и символам текста"
+          icon={<Globe size={17} strokeWidth={1.75} />}
+          disabled={disabled}
+          control={
+            <Select
+              value={settings.spell.language}
+              options={SPELL_LANGS}
+              disabled={disabled}
+              ariaLabel="Язык проверки орфографии"
+              onChange={(language) => patch({ spell: { language } })}
+            />
+          }
+        />
+        <SettingRow
+          label="Сервер LanguageTool"
+          description="Можно указать собственный self-hosted сервер LanguageTool для повышенной приватности"
+          icon={<Server size={17} strokeWidth={1.75} />}
+          stacked
+          disabled={disabled}
+        >
+          <div className={styles.inlineForm}>
+            <input
+              type="url"
+              className={styles.textInput}
+              value={serverDraft}
+              disabled={disabled}
+              aria-label="URL сервера LanguageTool"
+              onChange={(e) => setServerDraft(e.target.value)}
+              onBlur={commitServer}
+            />
+            <Button
+              variant="ghost"
+              disabled={disabled}
+              title="Сбросить на публичный API"
+              onClick={() => {
+                const def = DEFAULT_SETTINGS.spell.serverUrl;
+                setServerDraft(def);
+                patch({ spell: { serverUrl: def } });
+              }}
+            >
+              <RotateCcw size={15} />
+            </Button>
+          </div>
+        </SettingRow>
+      </SettingGroup>
+
+      <SettingGroup
+        title={`Пользовательский словарь (${words.length})`}
+        aside={
+          words.length > 0 ? (
+            <Button variant="danger" onClick={() => void clear()}>
+              <Trash2 size={14} />
+              Очистить
+            </Button>
+          ) : undefined
+        }
+      >
+        <SettingRow
+          label="Добавить слово в исключения"
+          description="Слова из словаря не помечаются как ошибочные"
+          icon={<BookOpen size={17} strokeWidth={1.75} />}
+          stacked
+        >
+          <form className={styles.inlineForm} onSubmit={onAddWord}>
+            <input
+              type="text"
+              className={styles.textInput}
+              placeholder="Например, Brave+ или фамилия…"
+              value={newWord}
+              aria-label="Новое слово для словаря"
+              onChange={(e) => setNewWord(e.target.value)}
+            />
+            <Button type="submit" variant="primary" disabled={!newWord.trim()}>
+              <Plus size={15} />
+              Добавить
+            </Button>
+          </form>
+
+          {words.length > 0 ? (
+            <div className={styles.chipGrid}>
+              {words.map((word) => (
+                <span key={word} className={styles.wordChip}>
+                  <span>{word}</span>
+                  <button
+                    type="button"
+                    className={styles.wordRemove}
+                    aria-label={`Удалить «${word}»`}
+                    onClick={() => void remove(word)}
+                  >
+                    <X size={12} strokeWidth={2.2} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.emptyText}>
+              Словарь пока пуст. Добавьте слова здесь или прямо из контекстного меню ПКМ.
+            </p>
+          )}
+        </SettingRow>
+      </SettingGroup>
+    </div>
+  );
+}

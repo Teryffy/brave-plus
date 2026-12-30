@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Brave+ — Google Lens</title>
+    <link rel="stylesheet" href="../assets/tahoe.css" />
+    <link rel="stylesheet" href="./lens.css" />
+  </head>
+  <body>
+    <main class="lens-shell">
+      <section class="lens-card" aria-live="polite">
+        <div class="lens-badge" aria-hidden="true">
+          <img src="../assets/brand.svg" alt="" width="34" height="34" />
+        </div>
+        <h1 class="lens-title" id="lens-title">Отправка в Google Lens…</h1>
+        <p class="lens-subtitle" id="lens-status">
+          Подготавливаем изображение для визуального поиска.
+        </p>
+        <div class="lens-preview-wrap" id="lens-preview-wrap" hidden>
+          <img id="lens-preview" alt="Изображение для поиска" />
+        </div>
+        <div class="lens-progress" id="lens-progress" aria-hidden="true">
+          <div class="lens-progress-bar"></div>
+        </div>
+        <div class="lens-actions" id="lens-actions" hidden>
+          <button type="button" class="lens-btn lens-btn-primary" id="lens-retry">
+            Открыть Google Lens
+          </button>
+          <button type="button" class="lens-btn" id="lens-download">Скачать изображение</button>
+        </div>
+      </section>
+    </main>
+    <form
+      id="lens-form"
+      method="POST"
+      action="https://lens.google.com/v3/upload"
+      enctype="multipart/form-data"
+      hidden
+    >
+      <input id="lens-file" type="file" name="encoded_image" />
+      <input type="hidden" name="hl" id="lens-hl" value="ru" />
+    </form>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "Brave+",
+  "short_name": "Brave+",
+  "version": "1.0.0",
+  "description": "Инструменты для изображений и текста, перевод, OCR, авто-PiP, исправление опечаток и умные вкладки в стиле macOS.",
+  "minimum_chrome_version": "123",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Brave+ — настройки",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/index.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "permissions": [
+    "storage",
+    "tabs",
+    "downloads",
+    "offscreen",
+    "scripting",
+    "clipboardWrite",
+    "history",
+    "webNavigation"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "omnibox": {
+    "keyword": "b"
+  },
+  "commands": {
+    "toggle-pip": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Picture-in-Picture для видео на текущей вкладке"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

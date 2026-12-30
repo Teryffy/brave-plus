@@ -1,0 +1,75 @@
+import { fetchImageAsDataUrl } from '@/services/image/fetchImage';
+import { sendToOffscreen, type EventMessage, type OcrProgress } from '@/shared/messages';
+import { getSettings } from '@/storage/settings';
+import { isHttpUrl } from '@/utils/dataUrl';
+import { imageFilename, mimeFromDataUrl } from '@/utils/filename';
+import { ensureOffscreenDocument } from '../offscreen';
+import { openTabNextTo } from '../tabs/openTab';
+import type { Handlers } from '../router';
+
+const LENS_KEY_PREFIX = 'lens:';
+
+export const downloadImage: Handlers['image:download'] = async ({ url, filename }) => {
+  const name =
+    filename ?? imageFilename(url, url.startsWith('data:') ? mimeFromDataUrl(url) : null);
+  return chrome.downloads.download({
+    url,
+    filename: name,
+    saveAs: false,
+    conflictAction: 'uniquify',
+  });
+};
+
+export const fetchImage: Handlers['image:fetch'] = ({ url }) => fetchImageAsDataUrl(url);
+
+export const searchWithLens: Handlers['image:lens'] = async ({ url, dataUrl }, sender) => {
+  if (url && isHttpUrl(url)) {
+    await openTabNextTo(
+      `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(url)}`,
+      sender,
+    );
+    return;
+  }
+  const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
+  if (!image) throw new Error('Нет изображения для поиска');
+  const id = crypto.randomUUID();
+  await chrome.storage.session.set({ [LENS_KEY_PREFIX + id]: image });
+  await openTabNextTo(chrome.runtime.getURL(`lens/index.html#${id}`), sender);
+};
+
+/** Called by the Lens uploader page to receive (and consume) the pending image. */
+export const takeLensImage: Handlers['lens:take-image'] = async ({ id }) => {
+  const key = LENS_KEY_PREFIX + id;
+  const stored = await chrome.storage.session.get(key);
+  await chrome.storage.session.remove(key);
+  const image = stored[key];
+  if (typeof image !== 'string') throw new Error('Изображение уже было отправлено или устарело');
+  return image;
+};
+
+/** jobId → tabId, so OCR progress from the offscreen document reaches the right tab. */
+const ocrJobs = new Map<string, number>();
+
+export const recognizeText: Handlers['image:ocr'] = async ({ jobId, url, dataUrl }, sender) => {
+  const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
+  if (!image) throw new Error('Нет изображения для распознавания');
+  const { ocr } = await getSettings();
+  if (sender.tab?.id !== undefined) ocrJobs.set(jobId, sender.tab.id);
+  try {
+    await ensureOffscreenDocument();
+    return await sendToOffscreen('offscreen:ocr', {
+      jobId,
+      dataUrl: image,
+      languages: ocr.languages,
+    });
+  } finally {
+    ocrJobs.delete(jobId);
+  }
+};
+
+export function relayOcrProgress(progress: OcrProgress): void {
+  const tabId = ocrJobs.get(progress.jobId);
+  if (tabId === undefined) return;
+  const message: EventMessage = { event: 'ocr:progress', payload: progress };
+  chrome.tabs.sendMessage(tabId, message).catch(() => undefined);
+}

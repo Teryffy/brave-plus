@@ -1,0 +1,46 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select {
+  appearance: none;
+  height: 32px;
+  min-width: 156px;
+  padding: 0 30px 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bp-separator);
+  background: var(--bp-input-bg);
+  color: var(--bp-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--bp-shadow-sm);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.select:hover:not(:disabled) {
+  background: var(--bp-glass-hover);
+}
+
+.select:focus {
+  border-color: var(--bp-accent);
+  outline: none;
+}
+
+.select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chevron {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--bp-text-secondary);
+  display: inline-flex;
+}
