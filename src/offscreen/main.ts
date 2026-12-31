@@ -1,18 +1,22 @@
-import { createWorker, OEM, type Worker } from 'tesseract.js';
+import { createWorker, OEM, PSM, type Worker } from 'tesseract.js';
 import {
   errorMessage,
   type Envelope,
   type EventMessage,
   type OffscreenRequest,
 } from '@/shared/messages';
+import { extractCleanOcrResult, type ScoredOcrResult } from './filterText';
+import { buildEnhancedPng, buildOutlinedTextPng, decodeImageForOcr } from './preprocess';
 
 /**
  * Offscreen document:
  * 1. Hosts the Tesseract.js OCR Web Worker using locally bundled worker, WASM
  *    cores, and bundled `eng`/`rus` traineddata so OCR works offline and never
  *    hangs on remote CDN failures.
- * 2. Converts WebP/AVIF/SVG/GIF inputs to clean PNG before recognition so
- *    Leptonica never stalls on unsupported image codecs.
+ * 2. Runs a smart adaptive multi-pass OCR pipeline:
+ *    - Pass 1: Upscaled, contrast-stretched (and auto-inverted for dark mode) AUTO pass.
+ *    - Pass 2 (only if Pass 1 is weak): SPARSE_TEXT + Topological Outlined-Text Solidifier
+ *      for memes, YouTube thumbnails, and collages, picking the highest-confidence clean text.
  * 3. Provides a clipboard fallback when a content script runs in an insecure
  *    or unfocused context.
  */
@@ -50,56 +54,9 @@ function mapStageProgress(status: string, p: number): number {
     case 'initializing api':
       return 0.53 + clamped * 0.07;
     case 'recognizing text':
-      return 0.6 + clamped * 0.38;
+      return 0.6 + clamped * 0.36;
     default:
       return 0.12 + clamped * 0.8;
-  }
-}
-
-/** Rasterizes any browser-decodable image (WebP, AVIF, SVG, JPEG, PNG) to clean PNG for Tesseract. */
-async function ensurePngBlob(dataUrl: string): Promise<Blob> {
-  const resp = await fetch(dataUrl);
-  const srcBlob = await resp.blob();
-  if (srcBlob.type === 'image/png' || srcBlob.type === 'image/jpeg') {
-    return srcBlob;
-  }
-
-  try {
-    const bitmap = await createImageBitmap(srcBlob);
-    try {
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return srcBlob;
-      // Paint white background for transparent PNG/WebP/SVG so dark text stays legible for OCR.
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, bitmap.width, bitmap.height);
-      ctx.drawImage(bitmap, 0, 0);
-      return await canvas.convertToBlob({ type: 'image/png' });
-    } finally {
-      bitmap.close();
-    }
-  } catch {
-    const objectUrl = URL.createObjectURL(srcBlob);
-    try {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = () => reject(new Error('Не удалось декодировать изображение для OCR'));
-        el.src = objectUrl;
-      });
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth || 800;
-      canvas.height = img.naturalHeight || 600;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return srcBlob;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-      return png ?? srcBlob;
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
   }
 }
 
@@ -124,7 +81,7 @@ async function getOcrWorker(languages: string[]): Promise<Worker> {
   const langKey = normalized.join('+');
 
   if (activeWorker && activeLangKey === langKey) {
-    emitProgress('initializing api', 1);
+    emitProgress('initializing api', 0.58);
     return activeWorker;
   }
 
@@ -166,23 +123,58 @@ async function getOcrWorker(languages: string[]): Promise<Worker> {
   return worker;
 }
 
+async function recognizePass(worker: Worker, image: Blob, psm: PSM): Promise<ScoredOcrResult> {
+  await worker.setParameters({ tessedit_pageseg_mode: psm });
+  const res = await withTimeout(
+    worker.recognize(image, {}, { text: true, blocks: true }),
+    OCR_TIMEOUT_MS,
+    'Превышено время распознавания изображения.',
+  );
+  return extractCleanOcrResult(res.data);
+}
+
 async function runOcr(jobId: string, dataUrl: string, languages: string[]): Promise<string> {
   const task = jobQueue.then(async () => {
     activeJobId = jobId;
     emitProgress('loading tesseract core', 0.1);
     try {
-      const [pngBlob, worker] = await Promise.all([
-        ensurePngBlob(dataUrl),
+      const [surface, worker] = await Promise.all([
+        decodeImageForOcr(dataUrl),
         getOcrWorker(languages),
       ]);
+
+      const enhancedPng = await buildEnhancedPng(surface);
       emitProgress('recognizing text', 0.62);
-      const result = await withTimeout(
-        worker.recognize(pngBlob),
-        OCR_TIMEOUT_MS,
-        'Превышено время распознавания изображения.',
-      );
+
+      // Pass 1: standard AUTO pass on clean upscaled/contrast-enhanced image
+      let best = await recognizePass(worker, enhancedPng, PSM.AUTO);
+
+      // Fast exit when Pass 1 already extracted clean, high-confidence text
+      const isCleanFastHit =
+        best.avgConfidence >= 72 && best.wordCount >= 3 && best.text.length >= 12;
+
+      if (!isCleanFastHit) {
+        emitProgress('recognizing text', 0.76);
+        // Pass 2a: SPARSE_TEXT catches scattered labels on UI, signs, posters & collages
+        const sparse = await recognizePass(worker, enhancedPng, PSM.SPARSE_TEXT);
+        if (sparse.score > best.score) best = sparse;
+
+        // Pass 2b: Outlined-text solidifier for white-with-black-stroke thumbnails & memes
+        const outlinePng = await buildOutlinedTextPng(surface);
+        if (outlinePng) {
+          emitProgress('recognizing text', 0.86);
+          const outlineAuto = await recognizePass(worker, outlinePng, PSM.AUTO);
+          if (outlineAuto.score > best.score) best = outlineAuto;
+
+          if (outlineAuto.wordCount < 4) {
+            const outlineSparse = await recognizePass(worker, outlinePng, PSM.SPARSE_TEXT);
+            if (outlineSparse.score > best.score) best = outlineSparse;
+          }
+        }
+      }
+
       emitProgress('recognizing text', 1);
-      return result.data.text.trim();
+      return best.text;
     } catch (error) {
       if (activeWorker) {
         await activeWorker.terminate().catch(() => undefined);

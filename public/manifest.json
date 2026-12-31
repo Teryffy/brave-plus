@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Brave+",
   "short_name": "Brave+",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "description": "Инструменты для изображений и текста, перевод, OCR, авто-PiP, исправление опечаток и умные вкладки в стиле macOS.",
   "minimum_chrome_version": "123",
   "icons": {
