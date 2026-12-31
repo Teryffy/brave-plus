@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Brave+",
   "short_name": "Brave+",
-  "version": "2.4.0",
-  "description": "Инструменты для изображений и текста, перевод, OCR, авто-PiP, исправление опечаток и умные вкладки в стиле macOS.",
+  "version": "2.5.0",
+  "description": "Image & text tools, inline translation, AI popover, offline OCR & hover QR scanner, Auto-PiP, per-site video speed, T9 spell check, and Smart Tab Return in macOS Tahoe style.",
   "minimum_chrome_version": "123",
   "icons": {
     "16": "icons/icon-16.png",
@@ -12,7 +12,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Brave+ — настройки",
+    "default_title": "Brave+ — Settings",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
@@ -54,13 +54,13 @@
       "suggested_key": {
         "default": "Alt+Shift+P"
       },
-      "description": "Picture-in-Picture для видео на текущей вкладке"
+      "description": "Toggle Picture-in-Picture for video on the active tab"
     },
     "snip-screen": {
       "suggested_key": {
         "default": "Alt+Shift+S"
       },
-      "description": "Ножницы экрана: выделить область для OCR, копирования или ИИ"
+      "description": "Screen Snip: capture a region for OCR, copy, or AI analysis"
     }
   },
   "content_security_policy": {

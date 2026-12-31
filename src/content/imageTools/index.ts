@@ -1,5 +1,6 @@
 import { errorMessage, sendToBackground } from '@/shared/messages';
 import type { ImageToolsSettings } from '@/storage/schema';
+import { t } from '@/utils/i18n';
 import { rafThrottle } from '@/utils/timing';
 import { getTahoeHost } from '../ui/host';
 import { createIcon, type IconName } from '../ui/icons';
@@ -14,15 +15,35 @@ import { QrModal } from './qrModal';
 interface ActionDef {
   id: 'search' | 'download' | 'ocr' | 'copy';
   icon: IconName;
-  label: string;
+  label: () => string;
   enabled: (s: ImageToolsSettings) => boolean;
 }
 
 const ACTIONS: readonly ActionDef[] = [
-  { id: 'search', icon: 'search', label: 'Поиск в Google Lens', enabled: (s) => s.search },
-  { id: 'download', icon: 'download', label: 'Скачать изображение', enabled: (s) => s.download },
-  { id: 'ocr', icon: 'ocr', label: 'Распознать текст (OCR)', enabled: (s) => s.ocr },
-  { id: 'copy', icon: 'copyImage', label: 'Копировать изображение', enabled: (s) => s.copy },
+  {
+    id: 'search',
+    icon: 'search',
+    label: () => t('Search with Google Lens', 'Поиск в Google Lens'),
+    enabled: (s) => s.search,
+  },
+  {
+    id: 'download',
+    icon: 'download',
+    label: () => t('Download image', 'Скачать изображение'),
+    enabled: (s) => s.download,
+  },
+  {
+    id: 'ocr',
+    icon: 'ocr',
+    label: () => t('Recognize text (OCR)', 'Распознать текст (OCR)'),
+    enabled: (s) => s.ocr,
+  },
+  {
+    id: 'copy',
+    icon: 'copyImage',
+    label: () => t('Copy image', 'Копировать изображение'),
+    enabled: (s) => s.copy,
+  },
 ];
 
 const QR_HOVER_DELAY_MS = 1000;
@@ -263,7 +284,7 @@ export class ImageToolsController {
     const el = document.createElement('div');
     el.className = 'bp-glass bp-toolbar bp-animated';
     el.setAttribute('role', 'toolbar');
-    el.setAttribute('aria-label', 'Инструменты изображения');
+    el.setAttribute('aria-label', t('Image tools', 'Инструменты изображения'));
 
     el.addEventListener('pointerenter', () => {
       this.pointerInsideToolbar = true;
@@ -298,8 +319,9 @@ export class ImageToolsController {
       btn.type = 'button';
       btn.className = 'bp-icon-btn';
       btn.dataset.action = action.id;
-      btn.setAttribute('aria-label', action.label);
-      btn.title = action.label;
+      const label = action.label();
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
       btn.appendChild(createIcon(action.icon, iconSize));
       btn.addEventListener('click', (event) => {
         event.preventDefault();
@@ -330,8 +352,11 @@ export class ImageToolsController {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'bp-qr-pill';
-    btn.title = 'Обнаружен QR-код — нажмите, чтобы открыть или скопировать';
-    btn.append(createIcon('qr', iconSize), document.createTextNode('Сканировать QR'));
+    btn.title = t(
+      'QR code detected — click to view or copy',
+      'Обнаружен QR-код — нажмите, чтобы открыть или скопировать',
+    );
+    btn.append(createIcon('qr', iconSize), document.createTextNode(t('Scan QR', 'Сканировать QR')));
     btn.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -429,7 +454,10 @@ export class ImageToolsController {
             this.settings.downloadFormat === 'original'
               ? ''
               : ` (${this.settings.downloadFormat.toUpperCase()})`;
-          getTahoeHost().toast(`Изображение загружается${fmtTag}`, 'success');
+          getTahoeHost().toast(
+            `${t('Downloading image', 'Изображение загружается')}${fmtTag}`,
+            'success',
+          );
           break;
         }
         case 'ocr': {
@@ -440,7 +468,10 @@ export class ImageToolsController {
           setIcon('spinner');
           await copyImageToClipboard(target);
           flashSuccess();
-          getTahoeHost().toast('Изображение скопировано в буфер', 'success');
+          getTahoeHost().toast(
+            t('Image copied to clipboard', 'Изображение скопировано в буфер'),
+            'success',
+          );
           break;
         }
       }

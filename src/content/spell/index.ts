@@ -1,6 +1,7 @@
 import { errorMessage, sendToBackground, type SpellMatch } from '@/shared/messages';
 import { addWord, getDictionary, isInDictionary, watchDictionary } from '@/storage/dictionary';
 import type { SpellSettings } from '@/storage/schema';
+import { t } from '@/utils/i18n';
 import { debounce } from '@/utils/timing';
 import { getTahoeHost } from '../ui/host';
 import { createIcon } from '../ui/icons';
@@ -210,7 +211,7 @@ export class SpellCheckController {
     const menu = document.createElement('div');
     menu.className = 'bp-glass bp-glass-popover bp-spell-menu bp-animated';
     menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', 'Варианты исправления');
+    menu.setAttribute('aria-label', t('Spelling suggestions', 'Варианты исправления'));
 
     menu.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -219,7 +220,7 @@ export class SpellCheckController {
 
     const heading = document.createElement('div');
     heading.className = 'bp-popover-heading';
-    heading.textContent = 'Исправить на:';
+    heading.textContent = t('Replace with:', 'Исправить на:');
     menu.appendChild(heading);
 
     for (const suggestion of suggestions) {
@@ -256,7 +257,10 @@ export class SpellCheckController {
 
     const addLeft = document.createElement('span');
     addLeft.className = 'bp-popover-item-left';
-    addLeft.append(createIcon('addWord', 15), document.createTextNode(`Добавить «${target.word}»`));
+    addLeft.append(
+      createIcon('addWord', 15),
+      document.createTextNode(t(`Add "${target.word}"`, `Добавить «${target.word}»`)),
+    );
     addBtn.appendChild(addLeft);
     addBtn.addEventListener('click', () => {
       this.closeMenu();
@@ -264,7 +268,10 @@ export class SpellCheckController {
         try {
           const words = await addWord(target.word);
           this.dictionary = new Set(words);
-          getTahoeHost().toast(`«${target.word}» добавлено в словарь`, 'success');
+          getTahoeHost().toast(
+            t(`"${target.word}" added to dictionary`, `«${target.word}» добавлено в словарь`),
+            'success',
+          );
         } catch (error) {
           getTahoeHost().toast(errorMessage(error), 'error');
         }
@@ -274,7 +281,7 @@ export class SpellCheckController {
 
     const hint = document.createElement('div');
     hint.className = 'bp-spell-hint';
-    hint.textContent = 'Shift + ПКМ — меню браузера';
+    hint.textContent = t('Shift + Right-click — browser menu', 'Shift + ПКМ — меню браузера');
     menu.appendChild(hint);
 
     this.menu = menu;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Camera, Gauge, PictureInPicture2, Trash2, Tv, X } from 'lucide-react';
+import { Gauge, PictureInPicture2, Trash2, Tv, X } from 'lucide-react';
 import { Notice } from '@/components/Notice';
 import { SettingGroup, SettingRow } from '@/components/SettingGroup';
 import { Toggle } from '@/components/Toggle';
@@ -11,6 +11,7 @@ import {
   watchSiteVideoSpeeds,
   type VideoSiteSpeeds,
 } from '@/storage/videoSpeeds';
+import { createTranslator } from '@/utils/i18n';
 import styles from './shared.module.css';
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
 const PLATFORMS = ['YouTube', 'Twitch', 'Kick', 'Vimeo'];
 
 export function VideoSection({ settings, patch }: Props) {
+  const t = createTranslator(settings.appearance.locale);
   const [siteSpeeds, setSiteSpeeds] = useState<VideoSiteSpeeds>({});
 
   useEffect(() => {
@@ -41,49 +43,49 @@ export function VideoSection({ settings, patch }: Props) {
 
   return (
     <div className={styles.stack}>
-      <SettingGroup title="Picture-in-Picture и видео">
+      <SettingGroup title={t('Picture-in-Picture & Playback', 'Picture-in-Picture и видео')}>
         <SettingRow
-          label="Автоматический Picture-in-Picture"
-          description="Включает мини-плеер при переключении вкладки и автоматически закрывает его при возврате"
+          label={t('Automatic Picture-in-Picture', 'Автоматический Picture-in-Picture')}
+          description={t(
+            'Opens a floating mini-player when you switch tabs and closes it automatically when you return',
+            'Включает мини-плеер при переключении вкладки и автоматически закрывает его при возврате',
+          )}
           icon={<PictureInPicture2 size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={settings.video.autoPip}
               onChange={(autoPip) => patch({ video: { autoPip } })}
-              ariaLabel="Автоматический Picture-in-Picture"
+              ariaLabel={t('Automatic Picture-in-Picture', 'Автоматический Picture-in-Picture')}
             />
           }
         />
         <SettingRow
-          label="Видео-усилитель при наведении"
-          description="Компактная панель на видео: скриншот чистого кадра (клик — буфер, Shift+клик — PNG), скорость 0.25×–4× и буст громкости до 300%"
-          icon={<Camera size={17} strokeWidth={1.75} />}
-          control={
-            <Toggle
-              checked={settings.video.enhancer}
-              onChange={(enhancer) => patch({ video: { enhancer } })}
-              ariaLabel="Включить видео-усилитель при наведении"
-            />
-          }
-        />
-        <SettingRow
-          label="Запоминать скорость видео по сайтам"
-          description="Автоматически применяет последнюю выбранную скорость отдельно для каждого сайта (например, YouTube 1.5×, Twitch 1×)"
+          label={t('Remember Video Speed per Site', 'Запоминать скорость видео по сайтам')}
+          description={t(
+            'Silently saves your playback speed per website whenever you change it in the player and restores it automatically (e.g. YouTube 1.5×, Twitch 1×)',
+            'Тихо запоминает скорость воспроизведения для каждого сайта при смене в плеере и автоматически применяет её снова (например, YouTube 1.5×, Twitch 1×)',
+          )}
           icon={<Gauge size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={settings.video.rememberSpeedBySite}
               onChange={(rememberSpeedBySite) => patch({ video: { rememberSpeedBySite } })}
-              ariaLabel="Запоминать скорость видео по сайтам"
+              ariaLabel={t('Remember video speed per site', 'Запоминать скорость видео по сайтам')}
             />
           }
         />
         <SettingRow
-          label="Сохранённые скорости по сайтам"
+          label={t('Saved Per-Site Speeds', 'Сохранённые скорости по сайтам')}
           description={
             speedEntries.length > 0
-              ? `Запомнено сайтов: ${speedEntries.length}. Меняйте скорость на любом видео через панель при наведении.`
-              : 'Пока пусто — измените скорость на видео (например на YouTube), и сайт появится здесь.'
+              ? t(
+                  `Saved sites: ${speedEntries.length}. Change speed in any site's video player to update it automatically.`,
+                  `Запомнено сайтов: ${speedEntries.length}. Меняйте скорость прямо в плеере сайта — она обновится автоматически.`,
+                )
+              : t(
+                  'Empty so far — change playback speed on any video (e.g. YouTube) and the site will appear here.',
+                  'Пока пусто — измените скорость в плеере любого видео (например на YouTube), и сайт появится здесь.',
+                )
           }
           stacked
           control={
@@ -94,7 +96,7 @@ export function VideoSection({ settings, patch }: Props) {
                 onClick={() => void clearSiteVideoSpeeds()}
               >
                 <Trash2 size={13} />
-                Очистить все
+                {t('Clear all', 'Очистить все')}
               </button>
             ) : undefined
           }
@@ -108,8 +110,11 @@ export function VideoSection({ settings, patch }: Props) {
                   <button
                     type="button"
                     className={styles.wordRemove}
-                    title={`Удалить сохранённую скорость для ${host}`}
-                    aria-label={`Удалить ${host}`}
+                    title={t(
+                      `Remove saved speed for ${host}`,
+                      `Удалить сохранённую скорость для ${host}`,
+                    )}
+                    aria-label={t(`Remove ${host}`, `Удалить ${host}`)}
                     onClick={() => void removeSiteVideoSpeed(host)}
                   >
                     <X size={12} />
@@ -120,8 +125,11 @@ export function VideoSection({ settings, patch }: Props) {
           )}
         </SettingRow>
         <SettingRow
-          label="Поддерживаемые видеосервисы (Auto-PiP)"
-          description="Автоматический режим PiP активируется только на этих площадках"
+          label={t('Supported Video Sites (Auto-PiP)', 'Поддерживаемые видеосервисы (Auto-PiP)')}
+          description={t(
+            'Automatic PiP triggers only on these video platforms',
+            'Автоматический режим PiP активируется только на этих площадках',
+          )}
           icon={<Tv size={17} strokeWidth={1.75} />}
           stacked
         >
@@ -139,12 +147,30 @@ export function VideoSection({ settings, patch }: Props) {
         </SettingRow>
       </SettingGroup>
 
-      <Notice title="Ограничение безопасности Chromium и быстрая клавиша" tone="info">
-        Brave+ использует системный обработчик <code>MediaSession (enterpictureinpicture)</code> и
-        отслеживание переключения вкладок. Если браузер ограничивает автозапуск PiP на сайте,
-        разрешите «Автоматическая картинка в картинке» в настройках сайта (иконка слева от адресной
-        строки) или используйте сочетание <span className={styles.kbd}>Alt + Shift + P</span> — оно
-        работает на любом сайте.
+      <Notice
+        title={t(
+          'Chromium Security Note & Quick Shortcut',
+          'Ограничение безопасности Chromium и быстрая клавиша',
+        )}
+        tone="info"
+      >
+        {settings.appearance.locale === 'ru' ? (
+          <>
+            Brave+ использует системный обработчик <code>MediaSession (enterpictureinpicture)</code>{' '}
+            и отслеживание переключения вкладок. Если браузер ограничивает автозапуск PiP на сайте,
+            разрешите «Автоматическая картинка в картинке» в настройках сайта (иконка слева от
+            адресной строки) или используйте сочетание{' '}
+            <span className={styles.kbd}>Alt + Shift + P</span> — оно работает на любом сайте.
+          </>
+        ) : (
+          <>
+            Brave+ uses Chromium&apos;s native <code>MediaSession (enterpictureinpicture)</code>{' '}
+            handler along with tab-switch tracking. If your browser blocks automatic PiP on a site,
+            allow &ldquo;Automatic picture-in-picture&rdquo; in Site Settings (icon left of the
+            address bar), or press <span className={styles.kbd}>Alt + Shift + P</span> to toggle PiP
+            on any site.
+          </>
+        )}
       </Notice>
     </div>
   );

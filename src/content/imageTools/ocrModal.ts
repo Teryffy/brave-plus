@@ -4,22 +4,28 @@ import {
   sendToBackground,
   type OcrProgress,
 } from '@/shared/messages';
+import { t } from '@/utils/i18n';
 import { copyTextToClipboard } from '../ui/clipboard';
 import { getTahoeHost } from '../ui/host';
 import { createIcon } from '../ui/icons';
 import { clampToViewport } from '../ui/position';
 import { readLocalImageAsDataUrl, type DetectedImage } from './detector';
 
-const STATUS_LABELS: Record<string, string> = {
-  'loading tesseract core': 'Загрузка движка OCR…',
-  'initializing tesseract': 'Инициализация Tesseract…',
-  'loading language traineddata': 'Загрузка языковой модели…',
-  'initializing api': 'Подготовка распознавания…',
-  'recognizing text': 'Распознавание текста…',
-};
-
 function translateStatus(status: string): string {
-  return STATUS_LABELS[status.toLowerCase()] ?? 'Обработка изображения…';
+  switch (status.toLowerCase()) {
+    case 'loading tesseract core':
+      return t('Loading OCR engine…', 'Загрузка движка OCR…');
+    case 'initializing tesseract':
+      return t('Initializing Tesseract…', 'Инициализация Tesseract…');
+    case 'loading language traineddata':
+      return t('Loading language model…', 'Загрузка языковой модели…');
+    case 'initializing api':
+      return t('Preparing recognition…', 'Подготовка распознавания…');
+    case 'recognizing text':
+      return t('Recognizing text…', 'Распознавание текста…');
+    default:
+      return t('Processing image…', 'Обработка изображения…');
+  }
 }
 
 interface OcrSource {
@@ -62,7 +68,12 @@ export class OcrModal {
 
   async recognize(detected: DetectedImage): Promise<void> {
     const jobId = crypto.randomUUID();
-    this.openLoading(detected.rect, jobId, 'Распознавание текста (OCR)', 'Загрузка изображения…');
+    this.openLoading(
+      detected.rect,
+      jobId,
+      t('Text Recognition (OCR)', 'Распознавание текста (OCR)'),
+      t('Loading image…', 'Загрузка изображения…'),
+    );
 
     try {
       const dataUrl = await readLocalImageAsDataUrl(detected);
@@ -89,8 +100,8 @@ export class OcrModal {
       this.openLoading(
         anchorRect,
         jobId,
-        options.title ?? 'Распознавание (AI Vision)',
-        'Анализ изображения через ИИ…',
+        options.title ?? t('AI Vision Recognition', 'Распознавание (AI Vision)'),
+        t('Analyzing image with AI…', 'Анализ изображения через ИИ…'),
         true,
       );
       try {
@@ -110,8 +121,8 @@ export class OcrModal {
     this.openLoading(
       anchorRect,
       jobId,
-      options.title ?? 'Распознавание текста (OCR)',
-      'Загрузка изображения…',
+      options.title ?? t('Text Recognition (OCR)', 'Распознавание текста (OCR)'),
+      t('Loading image…', 'Загрузка изображения…'),
     );
     try {
       const text = await sendToBackground('image:ocr', { jobId, dataUrl });
@@ -139,7 +150,9 @@ export class OcrModal {
     row.style.padding = '0';
     row.append(
       createIcon('spinner', 16),
-      document.createTextNode('Уточняем текст через AI Vision…'),
+      document.createTextNode(
+        t('Refining text with AI Vision…', 'Уточняем текст через AI Vision…'),
+      ),
     );
     box.appendChild(row);
     body.appendChild(box);
@@ -181,8 +194,8 @@ export class OcrModal {
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'bp-mini-btn';
-    closeBtn.setAttribute('aria-label', 'Закрыть');
-    closeBtn.title = 'Закрыть (Esc)';
+    closeBtn.setAttribute('aria-label', t('Close', 'Закрыть'));
+    closeBtn.title = t('Close (Esc)', 'Закрыть (Esc)');
     closeBtn.appendChild(createIcon('close', 16));
     closeBtn.addEventListener('click', () => this.close());
 
@@ -256,8 +269,11 @@ export class OcrModal {
     const aiBtn = document.createElement('button');
     aiBtn.type = 'button';
     aiBtn.className = 'bp-btn-ghost';
-    aiBtn.title = 'Распознать картинку точнее через AI Vision (Gemini / OpenAI / ИИ)';
-    aiBtn.append(createIcon('ai', 14), document.createTextNode('Точнее (ИИ)'));
+    aiBtn.title = t(
+      'Recognize image more accurately with AI Vision (Gemini / OpenAI / AI)',
+      'Распознать картинку точнее через AI Vision (Gemini / OpenAI / ИИ)',
+    );
+    aiBtn.append(createIcon('ai', 14), document.createTextNode(t('Sharper (AI)', 'Точнее (ИИ)')));
     aiBtn.addEventListener('click', () => {
       void this.refineWithAi();
     });
@@ -273,7 +289,10 @@ export class OcrModal {
       const empty = document.createElement('div');
       empty.className = 'bp-progress-box';
       empty.style.fontSize = '13px';
-      empty.textContent = 'На изображении не удалось обнаружить читаемый текст.';
+      empty.textContent = t(
+        'No readable text detected in this image.',
+        'На изображении не удалось обнаружить читаемый текст.',
+      );
       body.appendChild(empty);
 
       if (!alreadyAi && this.lastSource) {
@@ -289,7 +308,7 @@ export class OcrModal {
     const textarea = document.createElement('textarea');
     textarea.className = 'bp-ocr-textarea';
     textarea.value = text;
-    textarea.setAttribute('aria-label', 'Распознанный текст');
+    textarea.setAttribute('aria-label', t('Recognized text', 'Распознанный текст'));
     body.appendChild(textarea);
 
     const footer = document.createElement('div');
@@ -299,8 +318,8 @@ export class OcrModal {
     const meta = document.createElement('span');
     meta.className = 'bp-popover-meta';
     meta.textContent = engineLabel
-      ? `${engineLabel} · ${text.length} симв.`
-      : `Символов: ${text.length}`;
+      ? `${engineLabel} · ${text.length} ${t('chars', 'симв.')}`
+      : `${t('Chars', 'Символов')}: ${text.length}`;
 
     const actions = document.createElement('div');
     actions.className = 'bp-ai-footer-btns';
@@ -312,18 +331,27 @@ export class OcrModal {
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'bp-btn-primary';
-    copyBtn.append(createIcon('copy', 15), document.createTextNode('Копировать'));
+    copyBtn.append(createIcon('copy', 15), document.createTextNode(t('Copy', 'Копировать')));
     copyBtn.addEventListener('click', () => {
       void (async () => {
         try {
           await copyTextToClipboard(textarea.value);
           copyBtn.textContent = '';
-          copyBtn.append(createIcon('check', 15), document.createTextNode('Скопировано'));
-          getTahoeHost().toast('Распознанный текст скопирован', 'success');
+          copyBtn.append(
+            createIcon('check', 15),
+            document.createTextNode(t('Copied', 'Скопировано')),
+          );
+          getTahoeHost().toast(
+            t('Recognized text copied', 'Распознанный текст скопирован'),
+            'success',
+          );
           window.setTimeout(() => {
             if (!copyBtn.isConnected) return;
             copyBtn.textContent = '';
-            copyBtn.append(createIcon('copy', 15), document.createTextNode('Копировать'));
+            copyBtn.append(
+              createIcon('copy', 15),
+              document.createTextNode(t('Copy', 'Копировать')),
+            );
           }, 1800);
         } catch (error) {
           getTahoeHost().toast(errorMessage(error), 'error');

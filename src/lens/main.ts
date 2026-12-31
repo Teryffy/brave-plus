@@ -2,6 +2,7 @@ import { errorMessage, sendToBackground } from '@/shared/messages';
 import { getSettings } from '@/storage/settings';
 import { dataUrlToBlob } from '@/utils/dataUrl';
 import { extensionForMime, mimeFromDataUrl } from '@/utils/filename';
+import { createTranslator, setUiLocale } from '@/utils/i18n';
 import { browserLanguage } from '@/utils/language';
 
 const titleEl = document.getElementById('lens-title') as HTMLHeadingElement;
@@ -16,15 +17,29 @@ const form = document.getElementById('lens-form') as HTMLFormElement;
 const fileInput = document.getElementById('lens-file') as HTMLInputElement;
 const hlInput = document.getElementById('lens-hl') as HTMLInputElement;
 
-function showError(message: string): void {
-  titleEl.textContent = 'Не удалось отправить изображение';
-  statusEl.textContent = message;
-  progressEl.hidden = true;
-  actionsEl.hidden = false;
-}
-
 async function init(): Promise<void> {
   const settings = await getSettings();
+  const locale = settings.appearance.locale;
+  setUiLocale(locale);
+  const t = createTranslator(locale);
+
+  document.documentElement.lang = locale;
+  titleEl.textContent = t('Sending to Google Lens…', 'Отправка в Google Lens…');
+  statusEl.textContent = t(
+    'Preparing your image for visual search.',
+    'Подготавливаем изображение для визуального поиска.',
+  );
+  previewImg.alt = t('Image to search', 'Изображение для поиска');
+  retryBtn.textContent = t('Open Google Lens', 'Открыть Google Lens');
+  downloadBtn.textContent = t('Download Image', 'Скачать изображение');
+
+  const showError = (message: string): void => {
+    titleEl.textContent = t('Could not upload image', 'Не удалось отправить изображение');
+    statusEl.textContent = message;
+    progressEl.hidden = true;
+    actionsEl.hidden = false;
+  };
+
   if (settings.appearance.theme !== 'system') {
     document.documentElement.dataset.theme = settings.appearance.theme;
   }
@@ -35,7 +50,7 @@ async function init(): Promise<void> {
 
   const id = window.location.hash.replace(/^#/, '').trim();
   if (!id) {
-    showError('Отсутствует идентификатор изображения.');
+    showError(t('Missing image identifier.', 'Отсутствует идентификатор изображения.'));
     return;
   }
 

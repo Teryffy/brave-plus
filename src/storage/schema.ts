@@ -1,4 +1,5 @@
 import type { AiProviderId } from '@/services/ai/providers';
+import type { UiLocale } from '@/utils/i18n';
 import type { AccentColorId, StylePresetId } from './presets';
 
 export type PanelPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -55,9 +56,7 @@ export interface TextToolsSettings {
 
 export interface VideoSettings {
   autoPip: boolean;
-  /** Floating video enhancer pill on hover (clean frame capture, speed 0.25x–4x, volume boost). */
-  enhancer: boolean;
-  /** Remember and auto-apply playback speed per website hostname. */
+  /** Remember and auto-apply playback speed per website hostname (no overlay bar). */
   rememberSpeedBySite: boolean;
 }
 
@@ -110,6 +109,7 @@ export interface SearchSettings {
 }
 
 export interface AppearanceSettings {
+  locale: UiLocale;
   preset: StylePresetId;
   theme: ThemePreference;
   accent: AccentColorId;
@@ -171,7 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
     minLength: 1,
     showInInputs: true,
   },
-  video: { autoPip: true, enhancer: true, rememberSpeedBySite: true },
+  video: { autoPip: true, rememberSpeedBySite: true },
   ai: {
     mode: 'inline',
     inlineEngine: 'free',
@@ -192,6 +192,7 @@ export const DEFAULT_SETTINGS: Settings = {
     searchPageHelper: true,
   },
   appearance: {
+    locale: 'en',
     preset: 'liquid-glass',
     theme: 'system',
     accent: 'preset',

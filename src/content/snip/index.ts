@@ -1,5 +1,6 @@
 import { errorMessage, isEventMessage, sendToBackground } from '@/shared/messages';
 import { dataUrlToBlob } from '@/utils/dataUrl';
+import { t } from '@/utils/i18n';
 import type { OcrModal } from '../imageTools/ocrModal';
 import { getTahoeHost } from '../ui/host';
 import { createIcon } from '../ui/icons';
@@ -79,7 +80,9 @@ export class ScreenSnipController {
     hint.className = 'bp-glass bp-snip-hint';
     hint.append(
       createIcon('scissors', 15),
-      document.createTextNode('Выделите область экрана · Esc — отмена'),
+      document.createTextNode(
+        t('Drag to select a region · Esc to cancel', 'Выделите область экрана · Esc — отмена'),
+      ),
     );
 
     const box = document.createElement('div');
@@ -159,7 +162,7 @@ export class ScreenSnipController {
     const bar = document.createElement('div');
     bar.className = 'bp-glass bp-toolbar bp-snip-actions bp-animated';
     bar.setAttribute('role', 'toolbar');
-    bar.setAttribute('aria-label', 'Действия с областью экрана');
+    bar.setAttribute('aria-label', t('Screen region actions', 'Действия с областью экрана'));
     bar.addEventListener('pointerdown', (e) => e.stopPropagation());
 
     const addBtn = (
@@ -170,7 +173,7 @@ export class ScreenSnipController {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = label ? 'bp-pill-btn' : 'bp-icon-btn';
-      btn.title = label || 'Закрыть';
+      btn.title = label || t('Close', 'Закрыть');
       btn.appendChild(createIcon(icon, 15));
       if (label) btn.appendChild(document.createTextNode(label));
       btn.addEventListener('click', (e) => {
@@ -186,31 +189,38 @@ export class ScreenSnipController {
       void this.ocrModal.recognizeDataUrl(cropDataUrl, anchor);
     });
 
-    addBtn('ai', 'OCR (ИИ)', () => {
+    addBtn('ai', t('OCR (AI)', 'OCR (ИИ)'), () => {
       this.close();
       void this.ocrModal.recognizeDataUrl(cropDataUrl, anchor, { useAi: true });
     });
 
-    addBtn('ai', 'Спросить ИИ', () => {
+    addBtn('ai', t('Ask AI', 'Спросить ИИ'), () => {
       this.close();
       void this.ocrModal.recognizeDataUrl(cropDataUrl, anchor, {
         useAi: true,
-        title: 'ИИ-анализ области',
-        prompt:
+        title: t('AI Region Analysis', 'ИИ-анализ области'),
+        prompt: t(
+          'Briefly and accurately explain what is shown in this screen region. If it contains a question, error, or code, help solve it.',
           'Кратко, точно и по существу объясни, что изображено на этом фрагменте экрана. Если на изображении задача, ошибка или текст — помоги с ответом. Отвечай на русском языке.',
+        ),
       });
     });
 
-    addBtn('copy', 'Копировать', () => {
+    addBtn('copy', t('Copy', 'Копировать'), () => {
       void (async () => {
         try {
           const blob = await dataUrlToBlob(cropDataUrl);
           if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
-            throw new Error('Копирование картинок доступно только на HTTPS-сайтах');
+            throw new Error(
+              t(
+                'Image clipboard copy requires an HTTPS page',
+                'Копирование картинок доступно только на HTTPS-сайтах',
+              ),
+            );
           }
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
           this.close();
-          host.toast('Скриншот скопирован в буфер', 'success');
+          host.toast(t('Screenshot copied to clipboard', 'Скриншот скопирован в буфер'), 'success');
         } catch (err) {
           host.toast(errorMessage(err), 'error');
         }
@@ -226,7 +236,7 @@ export class ScreenSnipController {
             filename: `brave-snip-${stamp}.png`,
           });
           this.close();
-          host.toast('Скриншот сохранён', 'success');
+          host.toast(t('Screenshot saved', 'Скриншот сохранён'), 'success');
         } catch (err) {
           host.toast(errorMessage(err), 'error');
         }

@@ -34,16 +34,16 @@ async function fetchWithFallback(url: string): Promise<Response> {
  */
 export async function fetchImageAsDataUrl(url: string): Promise<string> {
   if (url.startsWith('data:')) return url;
-  if (!isHttpUrl(url)) throw new Error('Этот тип ссылки на изображение не поддерживается');
+  if (!isHttpUrl(url)) throw new Error('This image URL scheme is not supported');
 
   const response = await fetchWithFallback(url);
-  if (!response.ok) throw new Error(`Не удалось загрузить изображение (HTTP ${response.status})`);
+  if (!response.ok) throw new Error(`Failed to fetch image (HTTP ${response.status})`);
 
   const blob = await response.blob();
-  if (blob.size > MAX_IMAGE_BYTES) throw new Error('Изображение слишком большое');
+  if (blob.size > MAX_IMAGE_BYTES) throw new Error('Image is too large');
   const type = blob.type || response.headers.get('content-type') || '';
   if (type && !type.startsWith('image/') && type !== 'application/octet-stream') {
-    throw new Error('По ссылке находится не изображение');
+    throw new Error('URL does not point to an image');
   }
   return blobToDataUrl(blob);
 }

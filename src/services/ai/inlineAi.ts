@@ -81,11 +81,11 @@ async function callPollinationsFree(
 
   if (response.status === 402 || response.status === 429) {
     throw new Error(
-      'Достигнут лимит бесплатного ИИ (1 запрос раз в ~45 сек). Подождите немного, укажите свой бесплатный ключ Gemini/Groq в настройках «ИИ» или откройте вопрос в чате ниже.',
+      'Free AI rate limit reached (~1 request every 45s). Wait a moment, add your own free Gemini/Groq key in Brave+ Settings → AI, or open in web chat below.',
     );
   }
   if (!response.ok) {
-    throw new Error(`Бесплатный ИИ временно недоступен (HTTP ${response.status}).`);
+    throw new Error(`Free AI is temporarily unavailable (HTTP ${response.status}).`);
   }
 
   const json = (await response.json()) as {
@@ -93,8 +93,8 @@ async function callPollinationsFree(
     model?: string;
   };
   const answer = json.choices?.[0]?.message?.content?.trim();
-  if (!answer) throw new Error('ИИ вернул пустой ответ.');
-  return { answer, engine: 'Встроенный ИИ', model: json.model };
+  if (!answer) throw new Error('AI returned an empty response.');
+  return { answer, engine: 'Built-in AI', model: json.model };
 }
 
 async function callGeminiApi(
@@ -104,7 +104,7 @@ async function callGeminiApi(
 ): Promise<InlineAiResult> {
   const key = settings.apiKey.trim();
   if (!key) {
-    throw new Error('Укажите API-ключ Google Gemini в настройках Brave+ → ИИ.');
+    throw new Error('Add your Google Gemini API key in Brave+ Settings → AI.');
   }
   const model = settings.apiModel.trim() || 'gemini-2.5-flash';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -136,7 +136,7 @@ async function callGeminiApi(
     .map((p) => p.text ?? '')
     .join('')
     .trim();
-  if (!answer) throw new Error('Gemini API вернул пустой ответ.');
+  if (!answer) throw new Error('Gemini API returned an empty response.');
   return { answer, engine: 'Gemini API', model };
 }
 
@@ -151,14 +151,14 @@ async function callOpenAiCompatible(
   try {
     parsed = new URL(endpoint);
   } catch {
-    throw new Error('Некорректный Base URL API в настройках «ИИ».');
+    throw new Error('Invalid API Base URL in Brave+ Settings → AI.');
   }
 
   const isLocal = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
   const key = settings.apiKey.trim();
   if (!key && !isLocal) {
     throw new Error(
-      'Укажите API-ключ в настройках Brave+ → ИИ (для локального Ollama ключ не нужен).',
+      'Add your API key in Brave+ Settings → AI (local Ollama does not require a key).',
     );
   }
 
@@ -189,7 +189,7 @@ async function callOpenAiCompatible(
     model?: string;
   };
   const answer = json.choices?.[0]?.message?.content?.trim();
-  if (!answer) throw new Error('API вернул пустой ответ.');
+  if (!answer) throw new Error('API returned an empty response.');
   return { answer, engine: parsed.hostname, model: json.model ?? model };
 }
 
@@ -202,10 +202,10 @@ export async function askInlineAi(
   settings: AiSettings,
 ): Promise<InlineAiResult> {
   const cleanText = selectedText.trim().slice(0, MAX_INPUT);
-  if (!cleanText) throw new Error('Нет выделенного текста.');
+  if (!cleanText) throw new Error('No text selected.');
 
   const userPrompt = instruction?.trim()
-    ? `${instruction.trim()}\n\nТекст:\n${cleanText}`
+    ? `${instruction.trim()}\n\nText:\n${cleanText}`
     : buildPrompt(settings.promptTemplate, cleanText);
 
   const hasCyrillic = /[\u0400-\u04FF]/.test(userPrompt);

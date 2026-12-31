@@ -33,7 +33,7 @@ const googleGtx: TranslationProvider = {
     if (!response.ok) throw new Error(`Google: HTTP ${response.status}`);
     const json = (await response.json()) as { sentences?: { trans?: string }[]; src?: string };
     const translated = (json.sentences ?? []).map((s) => s.trans ?? '').join('');
-    if (!translated) throw new Error('Google: пустой ответ');
+    if (!translated) throw new Error('Google: empty response');
     return {
       text: translated,
       sourceLang: json.src ?? 'auto',
@@ -62,7 +62,7 @@ const myMemory: TranslationProvider = {
     };
     const translated = json.responseData?.translatedText;
     if (!translated || Number(json.responseStatus) !== 200)
-      throw new Error('MyMemory: ошибка перевода');
+      throw new Error('MyMemory: translation error');
     return { text: translated, sourceLang: from, targetLang: target, provider: this.name };
   },
 };
@@ -71,7 +71,7 @@ const PROVIDERS: TranslationProvider[] = [googleGtx, myMemory];
 
 export async function translate(text: string, target: string): Promise<TranslationResult> {
   const input = text.trim().slice(0, MAX_CHARS);
-  if (!input) throw new Error('Нет текста для перевода');
+  if (!input) throw new Error('No text to translate');
 
   const errors: string[] = [];
   for (const provider of PROVIDERS) {
@@ -88,5 +88,5 @@ export async function translate(text: string, target: string): Promise<Translati
       errors.push(error instanceof Error ? error.message : String(error));
     }
   }
-  throw new Error(`Не удалось перевести текст. ${errors.join('; ')}`);
+  throw new Error(`Translation failed. ${errors.join('; ')}`);
 }

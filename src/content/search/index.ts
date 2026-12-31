@@ -1,5 +1,6 @@
 import { sendToBackground, type SmartSearchSuggestionPayload } from '@/shared/messages';
 import type { SearchSettings } from '@/storage/schema';
+import { t } from '@/utils/i18n';
 import { debounce } from '@/utils/timing';
 import { getTahoeHost } from '../ui/host';
 import { createIcon } from '../ui/icons';
@@ -158,7 +159,7 @@ export class SearchHelperController {
       const el = document.createElement('div');
       el.className = 'bp-glass bp-glass-popover bp-search-helper bp-animated';
       el.setAttribute('role', 'region');
-      el.setAttribute('aria-label', 'Умный поиск Brave+');
+      el.setAttribute('aria-label', t('Brave+ Smart Search', 'Умный поиск Brave+'));
       this.bar = el;
       host.layer.appendChild(el);
     }
@@ -169,7 +170,7 @@ export class SearchHelperController {
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'bp-mini-btn bp-search-close';
-    closeBtn.setAttribute('aria-label', 'Скрыть подсказки');
+    closeBtn.setAttribute('aria-label', t('Hide suggestions', 'Скрыть подсказки'));
     closeBtn.appendChild(createIcon('close', 14));
     closeBtn.addEventListener('click', () => {
       this.dismissedQuery = this.activeInput?.value.trim() ?? '';
@@ -182,7 +183,7 @@ export class SearchHelperController {
 
       const label = document.createElement('span');
       label.className = 'bp-search-label';
-      label.textContent = 'Сайты:';
+      label.textContent = t('Sites:', 'Сайты:');
       row.appendChild(label);
 
       data.sites.slice(0, 4).forEach((site, idx) => {
@@ -214,7 +215,7 @@ export class SearchHelperController {
 
       const label = document.createElement('span');
       label.className = 'bp-search-label';
-      label.textContent = 'Перевод:';
+      label.textContent = t('Translation:', 'Перевод:');
       row.appendChild(label);
 
       const transBtn = document.createElement('a');

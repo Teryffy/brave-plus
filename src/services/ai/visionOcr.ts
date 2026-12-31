@@ -8,7 +8,7 @@ const DEFAULT_OCR_PROMPT =
 function parseDataUrl(dataUrl: string): { mimeType: string; base64: string } {
   const match = /^data:([^;]+);base64,(.+)$/s.exec(dataUrl);
   if (!match?.[1] || !match[2]) {
-    throw new Error('Некорректный формат изображения для ИИ-распознавания.');
+    throw new Error('Invalid image format for AI Vision OCR.');
   }
   return { mimeType: match[1], base64: match[2] };
 }
@@ -20,7 +20,7 @@ async function callGeminiVision(
 ): Promise<InlineAiResult> {
   const key = settings.apiKey.trim();
   if (!key) {
-    throw new Error('Укажите API-ключ Google Gemini в настройках Brave+ → ИИ.');
+    throw new Error('Add your Google Gemini API key in Brave+ Settings → AI.');
   }
   const { mimeType, base64 } = parseDataUrl(dataUrl);
   const model = settings.apiModel.trim() || 'gemini-2.5-flash';
@@ -71,13 +71,13 @@ async function callOpenAiCompatibleVision(
   try {
     parsed = new URL(endpoint);
   } catch {
-    throw new Error('Некорректный Base URL API в настройках «ИИ».');
+    throw new Error('Invalid API Base URL in Brave+ Settings → AI.');
   }
 
   const isLocal = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
   const key = settings.apiKey.trim();
   if (!key && !isLocal) {
-    throw new Error('Укажите API-ключ в настройках Brave+ → ИИ.');
+    throw new Error('Add your API key in Brave+ Settings → AI.');
   }
 
   const model = settings.apiModel.trim() || (isLocal ? 'llama3.2-vision' : 'gpt-4o-mini');
@@ -141,11 +141,11 @@ async function callPollinationsFreeVision(
 
   if (response.status === 402 || response.status === 429) {
     throw new Error(
-      'Достигнут лимит бесплатного ИИ-распознавания (~1 запрос в 45 сек). Для мгновенного AI OCR укажите бесплатный ключ Google Gemini в настройках Brave+ → ИИ.',
+      'Free AI Vision rate limit reached (~1 request every 45s). For instant AI OCR, add a free Google Gemini API key in Brave+ Settings → AI.',
     );
   }
   if (!response.ok) {
-    throw new Error(`Бесплатный AI Vision временно недоступен (HTTP ${response.status}).`);
+    throw new Error(`Free AI Vision is temporarily unavailable (HTTP ${response.status}).`);
   }
 
   const json = (await response.json()) as {

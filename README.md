@@ -4,75 +4,80 @@
 
 # Brave+
 
-**Набор повседневных инструментов для браузеров Chromium в стиле macOS Tahoe (Liquid Glass)**
+**Everyday Chromium superpowers crafted in a macOS Tahoe (Liquid Glass) aesthetic**
 
-![Version](https://img.shields.io/badge/Version-2.4.0-34c759?style=flat-square)
+[![Русская версия](https://img.shields.io/badge/🇷🇺_Русская_версия-README.ru.md-007aff?style=for-the-badge)](README.ru.md)
+
+![Version](https://img.shields.io/badge/Version-2.5.0-34c759?style=flat-square)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-007aff?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0_Strict-3178c6?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logoColor=000)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square)
 ![Browsers](https://img.shields.io/badge/Chromium-Brave%20%7C%20Chrome%20%7C%20Edge%20%7C%20Opera%20%7C%20Vivaldi-22c55e?style=flat-square)
+![Languages](https://img.shields.io/badge/UI-English_%2B_Русский-8b5cf6?style=flat-square)
 
 </div>
 
 ---
 
-**Brave+** объединяет инструменты для работы с изображениями, текстом, видео, вкладками и умным поиском в одном быстром расширении без рекламы и лишнего визуального шума. Все всплывающие элементы изолированы в Shadow DOM и поддерживают **9 визуальных пресетов** (включая _Liquid Glass_, _iOS 18_, _Modern_, _Retro OS_, _Neon Cyber_ и _OLED Noir_) с автоматической сменой Light / Dark темы.
+**Brave+** brings together image tools, hover QR scanning, offline OCR & AI Vision, inline translation & AI popovers, Auto Picture-in-Picture, silent per-site video speed memory, T9 right-click spell check, Smart Tab Return, and layout-aware smart search in one fast, ad-free Manifest V3 extension.
 
-## Содержание
+Every floating overlay runs in an isolated Shadow DOM and supports **9 visual style presets** (_Liquid Glass_, _iOS 18_, _Modern_, _Retro OS_, _Neon Cyber_, _Material You_, _Nordic Frost_, _Warm Paper_, _OLED Noir_) with automatic Light / Dark mode and an **English (default) / Russian** language switcher in Settings.
 
-- [Возможности](#возможности)
-- [9 пресетов дизайна и кастомизация](#9-пресетов-дизайна-и-кастомизация)
-- [Быстрая установка](#быстрая-установка)
-- [Горячие клавиши и режимы](#горячие-клавиши-и-режимы)
-- [Архитектура проекта](#архитектура-проекта)
-- [Скрипты разработки](#скрипты-разработки)
-- [Ограничения Manifest V3 и браузеров](#ограничения-manifest-v3-и-браузеров)
+## Table of Contents
 
----
-
-## Возможности
-
-| Модуль                             | Что делает                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| :--------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Image Tools + Hover Zoom + QR**  | Плавающая стеклянная панель при наведении на `<img>`, `<picture>`, `<svg><image>` и CSS `background-image`. Поддерживает **поиск в Google Lens**, **скачивание с автоконвертацией WebP/AVIF → PNG/JPG**, **копирование PNG в буфер**, **Hover Zoom по зажатому `Shift`**, **автоматический QR-сканер** (появляется кнопкой «Сканировать QR» спустя 1 секунду наведения только на картинках с QR-кодом, офлайн на macOS и Windows) и **многопроходный офлайн OCR (Tesseract.js)** + кнопку **«✨ Точнее (ИИ)»**. |
-| **Ножницы экрана (`Alt+Shift+S`)** | Выделение любой области экрана (кадр видео, PDF, canvas) прямо в браузере с мгновенным выбором: **OCR**, **OCR (ИИ)**, **Спросить ИИ**, **Копировать PNG** или **Скачать**.                                                                                                                                                                                                                                                                                                                                     |
-| **Text Tools + Popover «…»**       | Панель при выделении текста на любых сайтах (включая SPA вроде SoundCloud и встроенные iframe): **Копировать**, **Google**, настраиваемая задержка скрытия (`0–1500 мс`) и меню **«…»** с **мгновенным переводом прямо внутри Popover** (без новых вкладок, со сменой языка и сворачиванием).                                                                                                                                                                                                                   |
-| **Встроенный ИИ-ассистент**        | Кнопка **«Спросить ИИ»** отвечает **прямо внутри Popover** поверх страницы с быстрыми действиями (_Объяснить_, _Кратко_, _Простыми словами_, _Ответить_) и полем для собственного вопроса. Поддерживает бесплатный режим без ключа (Chrome Built-in AI / облачный ИИ), **Google Gemini API**, **OpenAI / Groq / OpenRouter / DeepSeek**, локальный **Ollama** или переход в веб-чат (**ChatGPT, Gemini, Claude, DeepSeek, Perplexity, Grok, Le Chat**).                                                         |
-| **Видео-усилитель и Auto-PiP**     | Автоматический Picture-in-Picture для **YouTube, Twitch, Kick и Vimeo** + хоткей `Alt + Shift + P` на любом сайте. При наведении на `<video>` — стеклянная панель со **скриншотом чистого кадра**, плавной скоростью **`0.25×–4×` с запоминанием скорости отдельно по сайтам** (например, YouTube `1.5×`, Twitch `1×`) и бустом громкости до **300%**.                                                                                                                                                          |
-| **Умные исправления (T9)**         | Проверка орфографии через **LanguageTool** во всех `<input>`, `<textarea>` и `contenteditable`. При ПКМ по слову с ошибкой предлагает до 3 вариантов замены (`Исправить на: ✅ ...`) и добавление в личный словарь. Не исправляет текст без клика пользователя; `Shift + ПКМ` открывает меню браузера.                                                                                                                                                                                                          |
-| **Smart Tab Return**               | После закрытия вкладки возвращает на **последнюю активную вкладку** (рекомендуемый режим по умолчанию) или на вкладку-источник, а не на соседнюю. Поддерживает цепочки закрытий и 3 режима работы.                                                                                                                                                                                                                                                                                                              |
-| **Умный поиск и раскладка**        | Работает в 3 местах сразу: **1)** мгновенный автопереход в обычной адресной строке (`пщщпду` + Enter → `google.com` по вашей личной популярности из истории); **2)** режим Omnibox (`b` + `Пробел`) с живыми подсказками и переводом; **3)** плавающая панель на Google, Brave Search, Яндексе, Bing и DuckDuckGo с автопереводом и топом ваших сайтов.                                                                                                                                                         |
-| **Бэкап и перенос (.json)**        | Экспорт всех настроек (и опционально словаря T9 / API-ключа) в `.json` файл или буфер обмена и мгновенный импорт перетаскиванием (Drag & Drop).                                                                                                                                                                                                                                                                                                                                                                 |
+- [Features](#features)
+- [9 Design Presets & Customization](#9-design-presets--customization)
+- [Quick Install](#quick-install)
+- [Keyboard Shortcuts & Triggers](#keyboard-shortcuts--triggers)
+- [Architecture](#architecture)
+- [Development Scripts](#development-scripts)
+- [Manifest V3 & Browser Notes](#manifest-v3--browser-notes)
 
 ---
 
-## 9 пресетов дизайна и кастомизация
+## Features
 
-Все пресеты синхронно меняют и страницу настроек, и все всплывающие панели на открытых сайтах:
-
-1. **Liquid Glass** — macOS Tahoe 26, воздушное стекло, блики и spring-анимации
-2. **iOS 18** — эстетика Apple Control Center с мягкими капсулами
-3. **Modern** — строгий минимализм в духе Linear / Raycast
-4. **Retro OS** — классические 3D-фаски и чёткость ОС 90-х
-5. **Neon Cyber** — глубокий обсидиан и неоновые контуры
-6. **Material You** — мягкие пастельные тональные поверхности
-7. **Nordic Frost** — холодный скандинавский минимализм (Nord)
-8. **Warm Paper** — кремовая журнальная палитра и терракота
-9. **OLED Noir** — чисто-чёрный / ультрабелый монохром с высоким контрастом
-
-Дополнительно настраиваются: акцентный цвет, сила размытия `Blur (0–40 px)`, скругление углов, масштаб шрифта (`90–115%`), тема (_Системная / Светлая / Тёмная_), анимации и тост-уведомления. Все параметры синхронизируются через `chrome.storage.sync`.
+| Module                            | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Image Tools + Hover Zoom + QR** | Floating frosted-glass toolbar on hover over `<img>`, `<picture>`, `<svg><image>`, and CSS `background-image`. Includes **Google Lens search**, **one-click download with optional WebP/AVIF → PNG/JPG conversion**, **copy PNG to clipboard**, **Shift Hover Zoom** to preview originals full-size, a **1-second Hover QR Scanner** (silently reveals a _Scan QR_ button only on images containing a QR code; works offline on macOS & Windows), and **offline multi-pass OCR (Tesseract.js)** + **✨ Sharper (AI)** Vision mode. |
+| **Region Snip (`Alt+Shift+S`)**   | Drag to capture any region of the viewport (paused video frames, PDFs, canvas) with instant actions: **OCR**, **AI OCR**, **Ask AI**, **Copy PNG**, **Google Lens**, or **Download**.                                                                                                                                                                                                                                                                                                                                              |
+| **Text Tools + “…” Popover**      | Floating toolbar on text selection across websites (including SPAs like SoundCloud and embedded iframes): **Copy**, **Google Search**, customizable show/hide delays (`0–1500 ms`), and a **“…”** menu with **instant inline translation directly inside the Popover** (no new tabs, live target language switching, and collapse/close).                                                                                                                                                                                          |
+| **Built-in AI Assistant**         | **Ask AI** answers **directly inside the Popover** above the page with one-click quick prompts (_Explain_, _Summarize_, _Simpler_, _Draft reply_) and a custom follow-up input. Works out of the box with no key (Chrome Built-in AI / free cloud endpoint), or connects to **Google Gemini API**, **OpenAI / Groq / OpenRouter / DeepSeek**, local **Ollama**, or opens a web chat (**ChatGPT, Gemini, Claude, DeepSeek, Perplexity, Grok, Le Chat**).                                                                            |
+| **Auto-PiP & Per-Site Speed**     | Automatic Picture-in-Picture when switching tabs on **YouTube, Twitch, Kick, and Vimeo** (auto-closes on return) + `Alt + Shift + P` hotkey on any website. **Silent Per-Site Video Speed Memory** remembers whatever playback speed you pick in a site's native video player and restores it automatically on future visits — with zero intrusive overlays over videos.                                                                                                                                                           |
+| **Smart Spell Check (T9)**        | Right-click typo suggestions powered by **LanguageTool** across `<input>`, `<textarea>`, and `contenteditable` fields. Suggests up to 3 replacements plus personal dictionary support. Never auto-corrects without your click; `Shift + Right-click` opens the native browser menu.                                                                                                                                                                                                                                                |
+| **Smart Tab Return**              | Closing a tab returns you to your **last active tab** (recommended default) or the **opener tab**, rather than jumping to an unrelated neighbor. Handles multi-tab closing chains and supports 3 modes.                                                                                                                                                                                                                                                                                                                            |
+| **Smart Search & Layout Fix**     | Works in 3 places: **1)** automatic address bar redirect when mistyping keyboard layouts (`пщщпду` + Enter → `google.com`, ranked by your personal browsing history); **2)** Omnibox mode (`b` + `Space`) with live site suggestions and inline translation; **3)** compact helper bar on Google, Brave Search, Yandex, Bing, and DuckDuckGo.                                                                                                                                                                                      |
+| **Backup & Transfer (.json)**     | Export all settings (and optionally your T9 dictionary or AI API key) to a `.json` file or clipboard, and restore instantly via Drag & Drop.                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ---
 
-## Быстрая установка
+## 9 Design Presets & Customization
 
-### Требования
+Switching a preset updates Settings and every floating toolbar across open tabs in real time:
 
-- **Node.js >= 20.19** и **npm**
-- Любой Chromium-браузер версии **123+**: Brave, Google Chrome, Microsoft Edge, Opera, Vivaldi
+1. **Liquid Glass** — macOS Tahoe 26 frosted glass, specular highlights, and spring motion
+2. **iOS 18** — Apple Control Center soft pill geometry
+3. **Modern** — crisp Linear / Raycast minimalism
+4. **Retro OS** — classic 90s 3D bevels and sharp edges
+5. **Neon Cyber** — deep obsidian with neon accents
+6. **Material You** — soft tonal pastel surfaces
+7. **Nordic Frost** — cool Scandinavian minimalism (Nord)
+8. **Warm Paper** — warm editorial paper & terracotta palette
+9. **OLED Noir** — pure high-contrast monochrome
 
-### 1. Сборка из исходников
+Also customizable: **EN | RU interface language** (top-right of Settings), accent color, glass blur intensity (`0–40 px`), corner roundness, font scale (`90–115%`), theme mode (_System / Light / Dark_), spring animations, and toast notifications. All settings sync automatically via `chrome.storage.sync`.
+
+---
+
+## Quick Install
+
+### Requirements
+
+- **Node.js >= 20.19** and **npm**
+- Any Chromium **123+** browser: Brave, Google Chrome, Microsoft Edge, Opera, or Vivaldi
+
+### 1. Build from source
 
 ```bash
 git clone https://github.com/Teryffy/brave-plus.git
@@ -81,41 +86,42 @@ npm install
 npm run build
 ```
 
-Готовое расширение будет собрано в папке `dist/`.
+The production extension is built into `dist/`.
 
-### 2. Загрузка в браузер (Load unpacked)
+### 2. Load unpacked into your browser
 
-1. Откройте страницу расширений: `brave://extensions` (или `chrome://extensions`).
-2. Включите **Режим разработчика (Developer mode)** в правом верхнем углу.
-3. Нажмите **Загрузить распакованное (Load unpacked)** и выберите папку `dist/`.
-4. После установки автоматически откроется страница настроек **Brave+**.
+1. Open `brave://extensions` (or `chrome://extensions`).
+2. Enable **Developer mode** in the top-right corner.
+3. Click **Load unpacked** and select the `dist/` folder.
+4. The **Brave+ Settings** page opens automatically.
 
-> **Почему `Load unpacked`, а не локальный `.crx`?** Chromium и Brave по политике безопасности автоматически отключают самоподписанные `.crx`-файлы, установленные не из Chrome Web Store. Установка из папки `dist/` работает стабильно и не отключается после перезапуска браузера.
-
----
-
-## Горячие клавиши и режимы
-
-| Действие                                         | Сочетание / триггер                                                |
-| :----------------------------------------------- | :----------------------------------------------------------------- |
-| Picture-in-Picture на любом сайте                | `Alt + Shift + P` (настраивается в `brave://extensions/shortcuts`) |
-| Ножницы экрана (OCR / ИИ / скриншот области)     | `Alt + Shift + S` (настраивается в `brave://extensions/shortcuts`) |
-| Hover Zoom (просмотр оригинала картинки)         | Зажать `Shift` при наведении на изображение                        |
-| Умный поиск с подсказками и переводом            | В адресной строке: `b` + `Пробел` → запрос                         |
-| Быстрый переход с исправлением раскладки         | В обычной адресной строке: `пщщпду` / `нщгегиу` / `мл` + `Enter`   |
-| Стандартное контекстное меню при ПКМ по опечатке | `Shift + ПКМ`                                                      |
-| Закрыть Popover / окно OCR / меню T9             | `Esc`                                                              |
+> **Why `Load unpacked` instead of a local `.crx`?** Chromium and Brave automatically disable self-signed `.crx` files installed outside the Chrome Web Store. Loading `dist/` directly works reliably and stays enabled across restarts.
 
 ---
 
-## Архитектура проекта
+## Keyboard Shortcuts & Triggers
+
+| Action                                     | Shortcut / Trigger                                                 |
+| :----------------------------------------- | :----------------------------------------------------------------- |
+| Toggle Picture-in-Picture on any site      | `Alt + Shift + P` (customizable at `brave://extensions/shortcuts`) |
+| Screen Region Snip (OCR / AI / Screenshot) | `Alt + Shift + S` (customizable at `brave://extensions/shortcuts`) |
+| Hover Zoom (preview full-size image)       | Hold `Shift` while hovering over an image                          |
+| Hover QR Code Scanner                      | Hover over an image containing a QR code for `1 second`            |
+| Smart Search with live suggestions         | Address bar: `b` + `Space` → type query                            |
+| Instant layout-fixed site jump             | Regular address bar: `пщщпду` / `нщгегиу` / `мл` + `Enter`         |
+| Native context menu on a misspelled word   | `Shift + Right-click`                                              |
+| Dismiss Popover / OCR modal / T9 menu      | `Esc`                                                              |
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  CS["Content Script (Shadow DOM)\nImage Tools · Text Tools · Auto-PiP · T9 · Search Helper"]
-  OPT["React Options Page\n9 Presets · Live Preview · JSON Backup"]
+  CS["Content Script (Shadow DOM)\nImage Tools · Hover QR · Text Tools · Auto-PiP · Speed Memory · T9 · Search Helper"]
+  OPT["React Options Page\nEN/RU Switcher · 9 Presets · Live Preview · JSON Backup"]
   SW["MV3 Service Worker\nMessage Router · Smart Tab Return · Omnibox · Address Bar Fix · AI/Translate/LT"]
-  OFF["Offscreen Document\nTesseract.js OCR Worker · Clipboard Fallback"]
+  OFF["Offscreen Document\nTesseract.js OCR Worker · Offline QR Scanner · Clipboard Fallback"]
   LENS["Lens Uploader Page\nMultipart blob/data upload"]
 
   CS <-->|"Typed Messages"| SW
@@ -126,60 +132,62 @@ flowchart LR
 
 ```text
 public/
-  manifest.json              # Manifest V3 конфигурация
-  icons/                     # PNG-иконки 16, 32, 48, 128 px
+  manifest.json              # Manifest V3 configuration
+  icons/                     # PNG icons (16, 32, 48, 128 px)
 scripts/
-  generate-icons.mjs         # Генерация PNG-иконок (SDF-рендерер)
-  watch.mjs                  # Watch-сборка всех 3 бандлов
-  zip.mjs                    # Упаковка dist/ в release/brave-plus-<ver>.zip
-  pack-crx.mjs               # Подпись CRX3 (для внутреннего тестирования)
+  generate-icons.mjs         # SDF PNG icon generator
+  watch.mjs                  # Watch build for all 3 bundles
+  zip.mjs                    # Packages dist/ into release/brave-plus-<ver>.zip
+  pack-crx.mjs               # CRX3 signer (internal testing)
 src/
-  assets/                    # brand.svg и токены 9 пресетов (tahoe.css)
+  assets/                    # brand.svg and 9-preset design tokens (tahoe.css)
   background/                # MV3 Service Worker
-    ai/promptInjector.ts     # Автовставка промпта для Gemini / DeepSeek
-    handlers/                # Обработчики изображений, текста, ИИ и поиска
-    pip/pipCommand.ts        # Горячая клавиша Alt+Shift+P
-    search/                  # Omnibox (`b `) и авторедирект адресной строки
-    tabs/                    # Smart Tab Return + история в storage.local
-  components/                # Переиспользуемые React UI-компоненты (CSS Modules)
-  content/                   # Content Script (изолированный Shadow DOM)
-    imageTools/              # Детектор изображений, панель, PNG-копирование, OCR HUD
-    textTools/               # Панель выделения, Popover перевода и встроенного ИИ
+    ai/promptInjector.ts     # Auto-fill prompt helper for Gemini / DeepSeek
+    handlers/                # Image, text, AI, QR, and search message handlers
+    pip/pipCommand.ts        # Global Alt+Shift+P shortcut
+    search/                  # Omnibox (`b `) and address bar layout auto-redirect
+    tabs/                    # Smart Tab Return + tab history in storage.local
+  components/                # Reusable React UI primitives (CSS Modules)
+  content/                   # Content Script (isolated Shadow DOM)
+    imageTools/              # Detector, hover toolbar, PNG copy, Hover Zoom, OCR & QR modals
+    textTools/               # Selection toolbar, inline Translate & AI Popover
     pip/                     # Auto Picture-in-Picture (YouTube, Twitch, Kick, Vimeo)
-    search/                  # Плавающая панель умного поиска на поисковых страницах
-    spell/                   # T9-исправление орфографии по ПКМ
-    ui/                      # TahoeHost, Shadow CSS (9 пресетов), Lucide SVG
+    video/                   # Silent per-site video speed memory
+    search/                  # Floating Smart Search bar on search engine pages
+    snip/                    # Viewport region snipping overlay (Alt+Shift+S)
+    spell/                   # Right-click T9 spell suggestions
+    ui/                      # TahoeHost, Shadow CSS (9 presets), Lucide SVG icons
   hooks/                     # useSettings, useDictionary
-  lens/                      # Загрузчик blob/data картинок в Google Lens
-  offscreen/                 # Offscreen Web Worker для Tesseract.js и clipboard fallback
-  options/                   # React-страница настроек (9 модульных секций)
-  services/                  # inlineAi, providers, fetchImage, siteIndex, smartSearch, languageTool, translator
-  shared/messages.ts         # Типизированный протокол сообщений
-  storage/                   # Схема, 9 пресетов, sync/local хранилище, экспорт/импорт бэкапа
-  utils/                     # dataUrl, filename, keyboardLayout, language, object, timing
+  lens/                      # Multipart uploader for blob/data images to Google Lens
+  offscreen/                 # Tesseract.js OCR worker, QR scanner (BarcodeDetector + jsQR), clipboard
+  options/                   # React Settings app (EN/RU switcher + 9 sections)
+  services/                  # inlineAi, visionOcr, providers, fetchImage, siteIndex, smartSearch, languageTool, translator
+  shared/messages.ts         # Strictly typed message protocol
+  storage/                   # Schema, 9 presets, sync/local storage, per-site speeds, JSON backup
+  utils/                     # i18n, dataUrl, filename, keyboardLayout, language, object, timing
 ```
 
 ---
 
-## Скрипты разработки
+## Development Scripts
 
 ```bash
-npm run build         # Проверка типов + сборка pages, background и content в dist/
-npm run watch         # Автоматическая пересборка при изменении файлов
-npm run typecheck     # TypeScript strict проверка (src + node scripts)
+npm run build         # Type-check + build pages, background, and content bundles into dist/
+npm run watch         # Auto-rebuild on file changes
+npm run typecheck     # TypeScript strict check (src + node scripts)
 npm run lint          # ESLint 10 (strictTypeChecked + react-hooks)
-npm run format        # Форматирование Prettier
-npm run format:check  # Проверка форматирования
-npm run zip           # Сборка release/brave-plus-<version>.zip
-npm run icons         # Перегенерация PNG-иконок в public/icons/
+npm run format        # Prettier formatting
+npm run format:check  # Check formatting
+npm run zip           # Build release/brave-plus-<version>.zip
+npm run icons         # Regenerate PNG icons in public/icons/
 ```
 
 ---
 
-## Ограничения Manifest V3 и браузеров
+## Manifest V3 & Browser Notes
 
-- **Системные страницы браузера:** Chromium блокирует запуск content-скриптов на `chrome://`, `brave://`, `edge://`, `chrome-extension://`, Chrome Web Store и во встроенном PDF-просмотрщике.
-- **Auto Picture-in-Picture:** Chromium требует разрешение сайта _«Автоматическая картинка в картинке»_ (MediaSession `enterpictureinpicture`) для автозапуска без клика. Для гарантированного включения на любом сайте предусмотрена горячая клавиша `Alt + Shift + P`.
-- **Копирование изображений на HTTP:** `navigator.clipboard.write(ClipboardItem)` работает только в безопасных контекстах (`https://`, `localhost`). Для текста есть fallback через offscreen-документ.
-- **OCR (Tesseract.js):** воркер, WASM-ядра и языковые модели **English (`eng`) + Русский (`rus`)** полностью вшиты локально в `dist/vendor/tesseract/` — распознавание работает офлайн и без зависаний, включая WebP/AVIF изображения. Дополнительные языки подгружаются по требованию и кэшируются в IndexedDB.
-- **Бесплатные API (ИИ / LanguageTool):** бесплатный облачный ИИ имеет паузу ~45 сек между запросами — для мгновенных ответов без задержек подключите бесплатный ключ **Google Gemini API**, **Groq** или локальный **Ollama** в разделе **ИИ**. Сервер LanguageTool также можно переключить на свой self-hosted инстанс в разделе **Исправление (T9)**.
+- **Browser internal pages:** Chromium blocks content scripts on `chrome://`, `brave://`, `edge://`, `chrome-extension://`, Chrome Web Store, and the built-in PDF viewer.
+- **Auto Picture-in-Picture:** Chromium requires the site permission _"Automatic picture-in-picture"_ (`MediaSession` `enterpictureinpicture`) for click-free auto-PiP. You can also press `Alt + Shift + P` on any site to toggle PiP reliably.
+- **Copying images on HTTP:** `navigator.clipboard.write(ClipboardItem)` is restricted to secure contexts (`https://`, `localhost`). Text copying includes an offscreen fallback.
+- **Offline OCR (Tesseract.js) & QR Scanner:** The worker, WASM cores, and **English (`eng`) + Russian (`rus`)** models are bundled locally inside `dist/vendor/tesseract/` so OCR works offline without hanging (including WebP/AVIF images). Additional languages download on demand and cache in IndexedDB. QR scanning uses native `BarcodeDetector` when available (macOS) with an automatic offline `jsQR` fallback (Windows/Linux).
+- **Free AI / LanguageTool limits:** The built-in key-less cloud AI is rate-limited to ~1 request every 45s. For instant unlimited answers, add a free **Google Gemini API** or **Groq** key — or point to local **Ollama** — in **Settings → AI**. You can also point **Spell Check (T9)** to a self-hosted LanguageTool server.

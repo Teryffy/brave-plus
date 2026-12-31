@@ -2,6 +2,7 @@ import { boostSite, getSiteIndex } from '@/services/search/siteIndex';
 import { findLayoutRedirect, googleSearchUrl, matchSites } from '@/services/search/smartSearch';
 import { translate } from '@/services/translate/translator';
 import { getSettings } from '@/storage/settings';
+import { createTranslator, type TranslateFn } from '@/utils/i18n';
 import { switchLayout } from '@/utils/keyboardLayout';
 import { browserLanguage } from '@/utils/language';
 
@@ -32,7 +33,7 @@ function highlight(host: string, matched: string): string {
 
 let inputSequence = 0;
 
-async function translationSuggestion(text: string, sequence: number) {
+async function translationSuggestion(text: string, sequence: number, t: TranslateFn) {
   await new Promise((resolve) => setTimeout(resolve, TRANSLATION_DELAY_MS));
   if (sequence !== inputSequence || text.trim().length < 2) return null;
   try {
@@ -45,7 +46,7 @@ async function translationSuggestion(text: string, sequence: number) {
     if (result.text.trim().toLowerCase() === text.trim().toLowerCase()) return null;
     return {
       content: `${SEARCH_PREFIX}${result.text}`,
-      description: `🌐 Перевод: <match>${escapeXml(result.text)}</match> <dim>(${escapeXml(result.sourceLang)} → ${escapeXml(result.targetLang)})</dim>`,
+      description: `🌐 ${t('Translate', 'Перевод')}: <match>${escapeXml(result.text)}</match> <dim>(${escapeXml(result.sourceLang)} → ${escapeXml(result.targetLang)})</dim>`,
     };
   } catch {
     return null;
@@ -54,7 +55,8 @@ async function translationSuggestion(text: string, sequence: number) {
 
 async function onInputChanged(text: string, suggest: (s: chrome.omnibox.SuggestResult[]) => void) {
   const sequence = ++inputSequence;
-  const { search } = await getSettings();
+  const { search, appearance } = await getSettings();
+  const t = createTranslator(appearance.locale);
   const entries = await getSiteIndex(search.useHistory);
   const sites = matchSites(entries, text, search.layoutFix, 5);
   const switched = search.layoutFix ? switchLayout(text.trim()) : null;
@@ -65,19 +67,19 @@ async function onInputChanged(text: string, suggest: (s: chrome.omnibox.SuggestR
     description:
       `<url>${highlight(site.host, site.matched)}</url>` +
       (site.title ? ` <dim>— ${escapeXml(site.title.slice(0, 80))}</dim>` : '') +
-      (site.viaLayout ? ' <dim>· раскладка</dim>' : ''),
+      (site.viaLayout ? ` <dim>· ${t('layout', 'раскладка')}</dim>` : ''),
   }));
   if (switched && switched !== text.trim()) {
     suggestions.push({
       content: `${SEARCH_PREFIX}${switched}`,
-      description: `Искать «<match>${escapeXml(switched)}</match>» <dim>— исправлена раскладка</dim>`,
+      description: `${t('Search', 'Искать')} “<match>${escapeXml(switched)}</match>” <dim>— ${t('layout fixed', 'исправлена раскладка')}</dim>`,
     });
   }
 
   void chrome.omnibox.setDefaultSuggestion({
     description: redirect
-      ? `Перейти на <url>${escapeXml(new URL(redirect).host)}</url> <dim>— исправлена раскладка</dim>`
-      : `Искать в Google: <match>%s</match>`,
+      ? `${t('Open', 'Перейти на')} <url>${escapeXml(new URL(redirect).host)}</url> <dim>— ${t('layout fixed', 'исправлена раскладка')}</dim>`
+      : `${t('Search Google', 'Искать в Google')}: <match>%s</match>`,
   });
 
   // High-confidence layout site redirect (e.g. "пщщпду" → google.com): answer immediately.
@@ -86,7 +88,7 @@ async function onInputChanged(text: string, suggest: (s: chrome.omnibox.SuggestR
     return;
   }
 
-  const translation = await translationSuggestion(text, sequence);
+  const translation = await translationSuggestion(text, sequence, t);
   if (sequence !== inputSequence) return;
   if (translation) suggestions.push(translation);
   suggest(suggestions.slice(0, 8));

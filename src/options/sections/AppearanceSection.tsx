@@ -14,6 +14,7 @@ import { Slider } from '@/components/Slider';
 import { Toggle } from '@/components/Toggle';
 import { ACCENT_COLORS, STYLE_PRESETS } from '@/storage/presets';
 import type { RadiusScale, Settings, SettingsPatch, ThemePreference } from '@/storage/schema';
+import { createTranslator } from '@/utils/i18n';
 import styles from './shared.module.css';
 
 interface Props {
@@ -21,30 +22,45 @@ interface Props {
   patch: (delta: SettingsPatch) => void;
 }
 
-const THEME_OPTIONS: readonly SegmentOption<ThemePreference>[] = [
-  { value: 'system', label: 'Системная', icon: <Monitor size={14} strokeWidth={1.8} /> },
-  { value: 'light', label: 'Светлая', icon: <Sun size={14} strokeWidth={1.8} /> },
-  { value: 'dark', label: 'Тёмная', icon: <Moon size={14} strokeWidth={1.8} /> },
-];
-
-const RADIUS_OPTIONS: readonly SegmentOption<RadiusScale>[] = [
-  { value: 'compact', label: 'Строгие' },
-  { value: 'normal', label: 'Стандарт' },
-  { value: 'round', label: 'Капсулы' },
-];
-
 export function AppearanceSection({ settings, patch }: Props) {
   const { appearance } = settings;
+  const locale = appearance.locale;
+  const t = createTranslator(locale);
+
+  const themeOptions: readonly SegmentOption<ThemePreference>[] = [
+    {
+      value: 'system',
+      label: t('System', 'Системная'),
+      icon: <Monitor size={14} strokeWidth={1.8} />,
+    },
+    { value: 'light', label: t('Light', 'Светлая'), icon: <Sun size={14} strokeWidth={1.8} /> },
+    { value: 'dark', label: t('Dark', 'Тёмная'), icon: <Moon size={14} strokeWidth={1.8} /> },
+  ];
+
+  const radiusOptions: readonly SegmentOption<RadiusScale>[] = [
+    { value: 'compact', label: t('Sharp', 'Строгие') },
+    { value: 'normal', label: t('Standard', 'Стандарт') },
+    { value: 'round', label: t('Pills', 'Капсулы') },
+  ];
 
   return (
     <div className={styles.stack}>
-      <SettingGroup title="Пресеты стиля (9 тем оформления)">
+      <SettingGroup
+        title={t('Style Presets (9 visual themes)', 'Пресеты стиля (9 тем оформления)')}
+      >
         <SettingRow
-          label="Выберите стиль интерфейса"
-          description="Мгновенно меняет оформление страницы настроек и всех всплывающих панелей на любых сайтах"
+          label={t('Choose an interface style', 'Выберите стиль интерфейса')}
+          description={t(
+            'Instantly updates Settings and every floating toolbar across all websites',
+            'Мгновенно меняет оформление страницы настроек и всех всплывающих панелей на любых сайтах',
+          )}
           stacked
         >
-          <div className={styles.presetGrid} role="group" aria-label="Пресеты оформления">
+          <div
+            className={styles.presetGrid}
+            role="group"
+            aria-label={t('Style presets', 'Пресеты оформления')}
+          >
             {STYLE_PRESETS.map((preset) => (
               <button
                 key={preset.id}
@@ -74,7 +90,7 @@ export function AppearanceSection({ settings, patch }: Props) {
                 </div>
                 <div>
                   <div className={styles.presetName}>{preset.name}</div>
-                  <div className={styles.presetTag}>{preset.tagline}</div>
+                  <div className={styles.presetTag}>{preset.tagline[locale]}</div>
                 </div>
               </button>
             ))}
@@ -82,31 +98,41 @@ export function AppearanceSection({ settings, patch }: Props) {
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup title="Цвета и свет/тьма">
+      <SettingGroup title={t('Colors & Light / Dark', 'Цвета и свет/тьма')}>
         <SettingRow
-          label="Режим темы"
-          description="Автоматически подстраивается под систему или фиксируется на светлой/тёмной"
+          label={t('Theme Mode', 'Режим темы')}
+          description={t(
+            'Matches your OS theme automatically or locks to Light / Dark',
+            'Автоматически подстраивается под систему или фиксируется на светлой/тёмной',
+          )}
           control={
             <SegmentedControl
               value={appearance.theme}
-              options={THEME_OPTIONS}
-              ariaLabel="Выбор цветовой темы"
+              options={themeOptions}
+              ariaLabel={t('Color theme mode', 'Выбор цветовой темы')}
               onChange={(theme) => patch({ appearance: { theme } })}
             />
           }
         />
         <SettingRow
-          label="Акцентный цвет"
-          description="Можно оставить фирменный цвет пресета или выбрать свой"
+          label={t('Accent Color', 'Акцентный цвет')}
+          description={t(
+            'Keep the preset’s signature accent or pick your own',
+            'Можно оставить фирменный цвет пресета или выбрать свой',
+          )}
           control={
-            <div className={styles.swatchRow} role="group" aria-label="Акцентный цвет">
+            <div
+              className={styles.swatchRow}
+              role="group"
+              aria-label={t('Accent color', 'Акцентный цвет')}
+            >
               {ACCENT_COLORS.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   className={styles.swatch}
-                  aria-label={c.label}
-                  title={c.label}
+                  aria-label={c.label[locale]}
+                  title={c.label[locale]}
                   aria-pressed={appearance.accent === c.id}
                   onClick={() => patch({ appearance: { accent: c.id } })}
                 >
@@ -118,10 +144,15 @@ export function AppearanceSection({ settings, patch }: Props) {
         />
       </SettingGroup>
 
-      <SettingGroup title="Тонкая настройка материалов и анимаций">
+      <SettingGroup
+        title={t('Materials & Motion Tuning', 'Тонкая настройка материалов и анимаций')}
+      >
         <SettingRow
-          label="Интенсивность размытия (Blur)"
-          description="Сила эффекта матового стекла на панелях и окнах"
+          label={t('Glass Blur Intensity', 'Интенсивность размытия (Blur)')}
+          description={t(
+            'Controls the frosted-glass backdrop blur on toolbars and dialogs',
+            'Сила эффекта матового стекла на панелях и окнах',
+          )}
           icon={<Droplets size={17} strokeWidth={1.75} />}
           control={
             <Slider
@@ -130,27 +161,33 @@ export function AppearanceSection({ settings, patch }: Props) {
               max={40}
               step={2}
               suffix=" px"
-              ariaLabel="Сила размытия фона"
+              ariaLabel={t('Backdrop blur strength', 'Сила размытия фона')}
               onChange={(blurStrength) => patch({ appearance: { blurStrength } })}
             />
           }
         />
         <SettingRow
-          label="Скругление углов"
-          description="Определяет форму карточек, кнопок и всплывающих панелей"
+          label={t('Corner Roundness', 'Скругление углов')}
+          description={t(
+            'Adjusts corner radius across cards, buttons, and floating panels',
+            'Определяет форму карточек, кнопок и всплывающих панелей',
+          )}
           icon={<SquareRoundCorner size={17} strokeWidth={1.75} />}
           control={
             <SegmentedControl
               value={appearance.radiusScale}
-              options={RADIUS_OPTIONS}
-              ariaLabel="Скругление углов"
+              options={radiusOptions}
+              ariaLabel={t('Corner roundness', 'Скругление углов')}
               onChange={(radiusScale) => patch({ appearance: { radiusScale } })}
             />
           }
         />
         <SettingRow
-          label="Масштаб текста"
-          description="Размер шрифта в настройках и всплывающих ответах"
+          label={t('Text Scale', 'Масштаб текста')}
+          description={t(
+            'Font size in Settings and floating Popover answers',
+            'Размер шрифта в настройках и всплывающих ответах',
+          )}
           icon={<Type size={17} strokeWidth={1.75} />}
           control={
             <Slider
@@ -159,32 +196,38 @@ export function AppearanceSection({ settings, patch }: Props) {
               max={115}
               step={5}
               suffix="%"
-              ariaLabel="Масштаб шрифта"
+              ariaLabel={t('Font scale', 'Масштаб шрифта')}
               onChange={(fontScale) => patch({ appearance: { fontScale } })}
             />
           }
         />
         <SettingRow
-          label="Spring-анимации"
-          description="Плавное масштабирование, blur и переходы всех всплывающих панелей"
+          label={t('Spring Animations', 'Spring-анимации')}
+          description={t(
+            'Smooth scale, blur, and opacity spring transitions on floating panels',
+            'Плавное масштабирование, blur и переходы всех всплывающих панелей',
+          )}
           icon={<Sparkles size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={appearance.animations}
               onChange={(animations) => patch({ appearance: { animations } })}
-              ariaLabel="Включить spring-анимации"
+              ariaLabel={t('Enable spring animations', 'Включить spring-анимации')}
             />
           }
         />
         <SettingRow
-          label="Всплывающие уведомления (Тосты)"
-          description="Показывать подтверждения вроде «Скопировано» и «Изображение загружается»"
+          label={t('Toast Notifications', 'Всплывающие уведомления (Тосты)')}
+          description={t(
+            'Show brief confirmations like “Copied” and “Downloading image”',
+            'Показывать подтверждения вроде «Скопировано» и «Изображение загружается»',
+          )}
           icon={<Bell size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={appearance.showToasts}
               onChange={(showToasts) => patch({ appearance: { showToasts } })}
-              ariaLabel="Показывать тост-уведомления"
+              ariaLabel={t('Show toast notifications', 'Показывать тост-уведомления')}
             />
           }
         />

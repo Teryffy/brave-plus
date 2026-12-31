@@ -1,5 +1,6 @@
 import { errorMessage, sendToBackground } from '@/shared/messages';
 import type { AiSettings, TextToolsSettings } from '@/storage/schema';
+import { t } from '@/utils/i18n';
 import { debounce } from '@/utils/timing';
 import { copyTextToClipboard } from '../ui/clipboard';
 import { getTahoeHost } from '../ui/host';
@@ -231,7 +232,7 @@ export class TextToolsController {
       const el = document.createElement('div');
       el.className = 'bp-glass bp-toolbar bp-animated';
       el.setAttribute('role', 'toolbar');
-      el.setAttribute('aria-label', 'Действия с выделенным текстом');
+      el.setAttribute('aria-label', t('Selected text actions', 'Действия с выделенным текстом'));
       el.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -261,8 +262,8 @@ export class TextToolsController {
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'bp-pill-btn';
-      copyBtn.setAttribute('aria-label', 'Копировать выделенный текст');
-      copyBtn.append(createIcon('copy', 16), document.createTextNode('Копировать'));
+      copyBtn.setAttribute('aria-label', t('Copy selected text', 'Копировать выделенный текст'));
+      copyBtn.append(createIcon('copy', 16), document.createTextNode(t('Copy', 'Копировать')));
       copyBtn.addEventListener('click', () => {
         void this.copySelected(copyBtn);
       });
@@ -273,7 +274,7 @@ export class TextToolsController {
       const googleBtn = document.createElement('button');
       googleBtn.type = 'button';
       googleBtn.className = 'bp-pill-btn';
-      googleBtn.setAttribute('aria-label', 'Найти в Google');
+      googleBtn.setAttribute('aria-label', t('Search on Google', 'Найти в Google'));
       googleBtn.append(createIcon('search', 16), document.createTextNode('Google'));
       googleBtn.addEventListener('click', () => {
         const query = this.selectedText;
@@ -297,10 +298,10 @@ export class TextToolsController {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'bp-icon-btn';
-      moreBtn.setAttribute('aria-label', 'Дополнительно');
+      moreBtn.setAttribute('aria-label', t('More actions', 'Дополнительно'));
       moreBtn.setAttribute('aria-haspopup', 'dialog');
       moreBtn.setAttribute('aria-expanded', 'false');
-      moreBtn.title = 'Перевести или спросить ИИ';
+      moreBtn.title = t('Translate or Ask AI', 'Перевести или спросить ИИ');
       moreBtn.appendChild(createIcon('more', 18));
       moreBtn.addEventListener('click', () => this.togglePopover(moreBtn));
       this.moreBtn = moreBtn;
@@ -315,7 +316,7 @@ export class TextToolsController {
       await copyTextToClipboard(text);
       button.dataset.success = 'true';
       button.textContent = '';
-      button.append(createIcon('check', 16), document.createTextNode('Скопировано'));
+      button.append(createIcon('check', 16), document.createTextNode(t('Copied', 'Скопировано')));
       window.setTimeout(() => this.hideToolbar(), 750);
     } catch (error) {
       getTahoeHost().toast(errorMessage(error), 'error');

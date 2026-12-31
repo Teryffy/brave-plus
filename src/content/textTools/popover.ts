@@ -1,6 +1,7 @@
 import { getAiProvider } from '@/services/ai/providers';
 import { errorMessage, sendToBackground } from '@/shared/messages';
 import type { AiSettings, TextToolsSettings } from '@/storage/schema';
+import { t } from '@/utils/i18n';
 import { LANGUAGES, languageName, resolveTargetLanguage } from '@/utils/language';
 import { copyTextToClipboard } from '../ui/clipboard';
 import { getTahoeHost } from '../ui/host';
@@ -16,14 +17,32 @@ export interface PopoverOpenArgs {
 }
 
 const AI_QUICK_ACTIONS = [
-  { id: 'explain', label: 'Объяснить', instruction: 'Объясни понятно и по существу:' },
-  { id: 'summary', label: 'Кратко', instruction: 'Сделай краткую выжимку (главные мысли):' },
+  {
+    id: 'explain',
+    label: () => t('Explain', 'Объяснить'),
+    instruction: () => t('Explain clearly and concisely:', 'Объясни понятно и по существу:'),
+  },
+  {
+    id: 'summary',
+    label: () => t('Summarize', 'Кратко'),
+    instruction: () =>
+      t('Summarize the key points briefly:', 'Сделай краткую выжимку (главные мысли):'),
+  },
   {
     id: 'simple',
-    label: 'Простыми словами',
-    instruction: 'Объясни максимально простыми словами, как для новичка:',
+    label: () => t('ELI5', 'Простыми словами'),
+    instruction: () =>
+      t(
+        'Explain in the simplest possible terms, as if for a beginner:',
+        'Объясни максимально простыми словами, как для новичка:',
+      ),
   },
-  { id: 'answer', label: 'Ответить', instruction: 'Дай точный и полезный ответ на это:' },
+  {
+    id: 'answer',
+    label: () => t('Answer', 'Ответить'),
+    instruction: () =>
+      t('Give a direct and helpful answer to this:', 'Дай точный и полезный ответ на это:'),
+  },
 ] as const;
 
 /**
@@ -50,7 +69,7 @@ export class TextPopover {
     const popover = document.createElement('div');
     popover.className = 'bp-glass bp-glass-popover bp-popover bp-animated';
     popover.setAttribute('role', 'dialog');
-    popover.setAttribute('aria-label', 'Дополнительные действия');
+    popover.setAttribute('aria-label', t('More actions', 'Дополнительные действия'));
 
     popover.addEventListener('pointerdown', (event) => {
       // Allow interactive controls (<select>, <input>) to receive focus normally.
@@ -84,7 +103,10 @@ export class TextPopover {
 
       const left = document.createElement('span');
       left.className = 'bp-popover-item-left';
-      left.append(createIcon('translate', 17), document.createTextNode('Перевести'));
+      left.append(
+        createIcon('translate', 17),
+        document.createTextNode(t('Translate', 'Перевести')),
+      );
 
       const meta = document.createElement('span');
       meta.className = 'bp-popover-meta';
@@ -105,11 +127,11 @@ export class TextPopover {
 
       const left = document.createElement('span');
       left.className = 'bp-popover-item-left';
-      left.append(createIcon('ai', 17), document.createTextNode('Спросить ИИ'));
+      left.append(createIcon('ai', 17), document.createTextNode(t('Ask AI', 'Спросить ИИ')));
 
       const meta = document.createElement('span');
       meta.className = 'bp-popover-meta';
-      meta.textContent = args.aiSettings.mode === 'inline' ? 'В окне' : provider.name;
+      meta.textContent = args.aiSettings.mode === 'inline' ? t('Inline', 'В окне') : provider.name;
 
       aiItem.append(left, meta);
       aiItem.addEventListener('click', () => {
@@ -139,7 +161,7 @@ export class TextPopover {
 
     const provider = getAiProvider(args.aiSettings.provider);
     let latestAnswer = '';
-    let activeInstruction: string = AI_QUICK_ACTIONS[0].instruction;
+    let activeInstruction = AI_QUICK_ACTIONS[0].instruction();
     let collapsed = false;
 
     const header = document.createElement('div');
@@ -147,7 +169,7 @@ export class TextPopover {
 
     const title = document.createElement('div');
     title.className = 'bp-panel-title';
-    title.append(createIcon('ai', 16), document.createTextNode('Ответ ИИ'));
+    title.append(createIcon('ai', 16), document.createTextNode(t('AI Answer', 'Ответ ИИ')));
 
     const headerActions = document.createElement('div');
     headerActions.className = 'bp-header-actions';
@@ -155,15 +177,15 @@ export class TextPopover {
     const collapseBtn = document.createElement('button');
     collapseBtn.type = 'button';
     collapseBtn.className = 'bp-mini-btn';
-    collapseBtn.setAttribute('aria-label', 'Свернуть ответ ИИ');
-    collapseBtn.title = 'Свернуть / развернуть';
+    collapseBtn.setAttribute('aria-label', t('Collapse AI answer', 'Свернуть ответ ИИ'));
+    collapseBtn.title = t('Collapse / expand', 'Свернуть / развернуть');
     collapseBtn.appendChild(createIcon('collapse', 16));
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'bp-mini-btn';
-    closeBtn.setAttribute('aria-label', 'Закрыть');
-    closeBtn.title = 'Закрыть (Esc)';
+    closeBtn.setAttribute('aria-label', t('Close', 'Закрыть'));
+    closeBtn.title = t('Close (Esc)', 'Закрыть (Esc)');
     closeBtn.appendChild(createIcon('close', 16));
     closeBtn.addEventListener('click', () => this.close());
 
@@ -183,13 +205,13 @@ export class TextPopover {
     const customInput = document.createElement('input');
     customInput.type = 'text';
     customInput.className = 'bp-ai-input';
-    customInput.placeholder = 'Задать свой вопрос по тексту…';
-    customInput.setAttribute('aria-label', 'Свой вопрос ИИ');
+    customInput.placeholder = t('Ask a follow-up question…', 'Задать свой вопрос по тексту…');
+    customInput.setAttribute('aria-label', t('Custom AI prompt', 'Свой вопрос ИИ'));
 
     const sendBtn = document.createElement('button');
     sendBtn.type = 'submit';
     sendBtn.className = 'bp-btn-primary';
-    sendBtn.setAttribute('aria-label', 'Отправить вопрос');
+    sendBtn.setAttribute('aria-label', t('Send question', 'Отправить вопрос'));
     sendBtn.appendChild(createIcon('send', 14));
 
     inputRow.append(customInput, sendBtn);
@@ -206,7 +228,7 @@ export class TextPopover {
     const openWebBtn = document.createElement('button');
     openWebBtn.type = 'button';
     openWebBtn.className = 'bp-btn-ghost';
-    openWebBtn.title = `Открыть в ${provider.name}`;
+    openWebBtn.title = `${t('Open in', 'Открыть в')} ${provider.name}`;
     openWebBtn.append(createIcon('external', 13), document.createTextNode(provider.name));
     openWebBtn.addEventListener('click', () => {
       const prompt = customInput.value.trim()
@@ -219,18 +241,24 @@ export class TextPopover {
     copyBtn.type = 'button';
     copyBtn.className = 'bp-btn-ghost';
     copyBtn.style.visibility = 'hidden';
-    copyBtn.append(createIcon('copy', 14), document.createTextNode('Копировать'));
+    copyBtn.append(createIcon('copy', 14), document.createTextNode(t('Copy', 'Копировать')));
     copyBtn.addEventListener('click', () => {
       if (!latestAnswer) return;
       void (async () => {
         try {
           await copyTextToClipboard(latestAnswer);
           copyBtn.textContent = '';
-          copyBtn.append(createIcon('check', 14), document.createTextNode('Скопировано'));
+          copyBtn.append(
+            createIcon('check', 14),
+            document.createTextNode(t('Copied', 'Скопировано')),
+          );
           window.setTimeout(() => {
             if (!copyBtn.isConnected) return;
             copyBtn.textContent = '';
-            copyBtn.append(createIcon('copy', 14), document.createTextNode('Копировать'));
+            copyBtn.append(
+              createIcon('copy', 14),
+              document.createTextNode(t('Copy', 'Копировать')),
+            );
           }, 1500);
         } catch (error) {
           getTahoeHost().toast(errorMessage(error), 'error');
@@ -265,7 +293,10 @@ export class TextPopover {
       answerBox.textContent = '';
       const loading = document.createElement('div');
       loading.className = 'bp-loading';
-      loading.append(createIcon('spinner', 15), document.createTextNode('ИИ формирует ответ…'));
+      loading.append(
+        createIcon('spinner', 15),
+        document.createTextNode(t('AI is thinking…', 'ИИ формирует ответ…')),
+      );
       answerBox.appendChild(loading);
       this.reposition(args.anchorRect);
 
@@ -295,9 +326,9 @@ export class TextPopover {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'bp-ai-chip';
-      chip.textContent = action.label;
+      chip.textContent = action.label();
       chip.addEventListener('click', () => {
-        void runQuery(action.instruction, chip);
+        void runQuery(action.instruction(), chip);
       });
       chipButtons.push(chip);
       chipsRow.appendChild(chip);
@@ -313,7 +344,7 @@ export class TextPopover {
     popover.append(header, chipsRow, answerBox, inputRow, footer);
     this.reposition(args.anchorRect);
 
-    await runQuery(AI_QUICK_ACTIONS[0].instruction, chipButtons[0]);
+    await runQuery(AI_QUICK_ACTIONS[0].instruction(), chipButtons[0]);
   }
 
   private async openTranslateView(popover: HTMLDivElement, args: PopoverOpenArgs): Promise<void> {
@@ -330,7 +361,7 @@ export class TextPopover {
 
     const title = document.createElement('div');
     title.className = 'bp-panel-title';
-    title.append(createIcon('translate', 16), document.createTextNode('Перевод'));
+    title.append(createIcon('translate', 16), document.createTextNode(t('Translation', 'Перевод')));
 
     const actions = document.createElement('div');
     actions.className = 'bp-header-actions';
@@ -338,15 +369,15 @@ export class TextPopover {
     const collapseBtn = document.createElement('button');
     collapseBtn.type = 'button';
     collapseBtn.className = 'bp-mini-btn';
-    collapseBtn.setAttribute('aria-label', 'Свернуть перевод');
-    collapseBtn.title = 'Свернуть / развернуть';
+    collapseBtn.setAttribute('aria-label', t('Collapse translation', 'Свернуть перевод'));
+    collapseBtn.title = t('Collapse / expand', 'Свернуть / развернуть');
     collapseBtn.appendChild(createIcon('collapse', 16));
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'bp-mini-btn';
-    closeBtn.setAttribute('aria-label', 'Закрыть перевод');
-    closeBtn.title = 'Закрыть (Esc)';
+    closeBtn.setAttribute('aria-label', t('Close translation', 'Закрыть перевод'));
+    closeBtn.title = t('Close (Esc)', 'Закрыть (Esc)');
     closeBtn.appendChild(createIcon('close', 16));
     closeBtn.addEventListener('click', () => this.close());
 
@@ -358,7 +389,7 @@ export class TextPopover {
 
     const sourceBadge = document.createElement('span');
     sourceBadge.className = 'bp-lang-badge';
-    sourceBadge.textContent = 'Авто';
+    sourceBadge.textContent = t('Auto', 'Авто');
 
     const arrow = document.createElement('span');
     arrow.textContent = '→';
@@ -366,7 +397,7 @@ export class TextPopover {
 
     const langSelect = document.createElement('select');
     langSelect.className = 'bp-select';
-    langSelect.setAttribute('aria-label', 'Язык перевода');
+    langSelect.setAttribute('aria-label', t('Target language', 'Язык перевода'));
     for (const lang of LANGUAGES) {
       const option = document.createElement('option');
       option.value = lang.code;
@@ -389,18 +420,24 @@ export class TextPopover {
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'bp-btn-ghost';
-    copyBtn.append(createIcon('copy', 14), document.createTextNode('Копировать'));
+    copyBtn.append(createIcon('copy', 14), document.createTextNode(t('Copy', 'Копировать')));
     copyBtn.addEventListener('click', () => {
       if (!latestTranslation) return;
       void (async () => {
         try {
           await copyTextToClipboard(latestTranslation);
           copyBtn.textContent = '';
-          copyBtn.append(createIcon('check', 14), document.createTextNode('Скопировано'));
+          copyBtn.append(
+            createIcon('check', 14),
+            document.createTextNode(t('Copied', 'Скопировано')),
+          );
           window.setTimeout(() => {
             if (!copyBtn.isConnected) return;
             copyBtn.textContent = '';
-            copyBtn.append(createIcon('copy', 14), document.createTextNode('Копировать'));
+            copyBtn.append(
+              createIcon('copy', 14),
+              document.createTextNode(t('Copy', 'Копировать')),
+            );
           }, 1500);
         } catch (error) {
           getTahoeHost().toast(errorMessage(error), 'error');
@@ -417,7 +454,12 @@ export class TextPopover {
       footer.style.display = collapsed ? 'none' : 'flex';
       collapseBtn.textContent = '';
       collapseBtn.appendChild(createIcon(collapsed ? 'expand' : 'collapse', 16));
-      collapseBtn.setAttribute('aria-label', collapsed ? 'Развернуть перевод' : 'Свернуть перевод');
+      collapseBtn.setAttribute(
+        'aria-label',
+        collapsed
+          ? t('Expand translation', 'Развернуть перевод')
+          : t('Collapse translation', 'Свернуть перевод'),
+      );
       this.reposition(args.anchorRect);
     });
 
@@ -433,7 +475,10 @@ export class TextPopover {
 
       const loading = document.createElement('div');
       loading.className = 'bp-loading';
-      loading.append(createIcon('spinner', 15), document.createTextNode('Переводим…'));
+      loading.append(
+        createIcon('spinner', 15),
+        document.createTextNode(t('Translating…', 'Переводим…')),
+      );
       body.appendChild(loading);
       this.reposition(args.anchorRect);
 

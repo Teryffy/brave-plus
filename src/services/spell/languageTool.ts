@@ -44,7 +44,7 @@ export async function checkSpelling(
     signal: AbortSignal.timeout(10_000),
   });
   if (response.status === 429)
-    throw new Error('LanguageTool: превышен лимит запросов, попробуйте позже');
+    throw new Error('LanguageTool: rate limit exceeded, please try again later');
   if (!response.ok) throw new Error(`LanguageTool: HTTP ${response.status}`);
 
   const json = (await response.json()) as LtResponse;

@@ -32,7 +32,7 @@ export const searchWithLens: Handlers['image:lens'] = async ({ url, dataUrl }, s
     return;
   }
   const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
-  if (!image) throw new Error('Нет изображения для поиска');
+  if (!image) throw new Error('No image available to search');
   const id = crypto.randomUUID();
   await chrome.storage.session.set({ [LENS_KEY_PREFIX + id]: image });
   await openTabNextTo(chrome.runtime.getURL(`lens/index.html#${id}`), sender);
@@ -44,7 +44,7 @@ export const takeLensImage: Handlers['lens:take-image'] = async ({ id }) => {
   const stored = await chrome.storage.session.get(key);
   await chrome.storage.session.remove(key);
   const image = stored[key];
-  if (typeof image !== 'string') throw new Error('Изображение уже было отправлено или устарело');
+  if (typeof image !== 'string') throw new Error('Image was already submitted or expired');
   return image;
 };
 
@@ -53,7 +53,7 @@ const ocrJobs = new Map<string, { tabId: number; frameId?: number }>();
 
 export const recognizeText: Handlers['image:ocr'] = async ({ jobId, url, dataUrl }, sender) => {
   const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
-  if (!image) throw new Error('Нет изображения для распознавания');
+  if (!image) throw new Error('No image available for OCR');
   const { ocr } = await getSettings();
   if (sender.tab?.id !== undefined) {
     ocrJobs.set(jobId, { tabId: sender.tab.id, frameId: sender.frameId });
@@ -72,7 +72,7 @@ export const recognizeText: Handlers['image:ocr'] = async ({ jobId, url, dataUrl
 
 export const recognizeTextWithAi: Handlers['image:ocr-ai'] = async ({ url, dataUrl, prompt }) => {
   const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
-  if (!image) throw new Error('Нет изображения для ИИ-распознавания');
+  if (!image) throw new Error('No image available for AI Vision OCR');
   const { ai } = await getSettings();
   return recognizeImageWithAi(image, ai, prompt);
 };

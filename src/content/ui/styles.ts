@@ -1192,67 +1192,6 @@ export const TAHOE_SHADOW_CSS = /* css */ `
   color: var(--bp-text-muted);
 }
 
-/* Video Enhancer floating pill */
-.bp-video-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 4px 6px;
-  border-radius: 14px;
-  z-index: 2147483645;
-}
-
-.bp-video-val {
-  appearance: none;
-  border: none;
-  margin: 0;
-  height: 28px;
-  padding: 0 7px;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--bp-text);
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.bp-video-val:hover {
-  background: var(--bp-btn-hover);
-}
-
-.bp-video-val[data-active='true'] {
-  background: var(--bp-accent-soft);
-  color: var(--bp-accent);
-}
-
-.bp-video-step {
-  appearance: none;
-  border: none;
-  margin: 0;
-  width: 24px;
-  height: 28px;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--bp-text-muted);
-  font-size: 14px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.bp-video-step:hover {
-  background: var(--bp-btn-hover);
-  color: var(--bp-text);
-}
-
 /* Hover QR Scanner button & result modal */
 .bp-qr-pill {
   appearance: none;

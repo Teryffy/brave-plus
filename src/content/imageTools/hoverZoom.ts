@@ -1,3 +1,4 @@
+import { t } from '@/utils/i18n';
 import { getTahoeHost } from '../ui/host';
 import { detectImageAtPoint, type DetectedImage } from './detector';
 
@@ -96,9 +97,9 @@ export class HoverZoomController {
     const metaRow = document.createElement('div');
     metaRow.className = 'bp-zoom-meta';
     const meta = document.createElement('span');
-    meta.textContent = 'Загрузка…';
+    meta.textContent = t('Loading…', 'Загрузка…');
     const hint = document.createElement('span');
-    hint.textContent = 'Отпустите Shift для закрытия';
+    hint.textContent = t('Release Shift to close', 'Отпустите Shift для закрытия');
     metaRow.append(meta, hint);
 
     card.append(img, metaRow);
@@ -129,7 +130,7 @@ export class HoverZoomController {
       this.activeUrl = detected.url;
       const upgraded = upgradeThumbnailUrl(detected.url);
       let fellBack = false;
-      meta.textContent = 'Загрузка оригинала…';
+      meta.textContent = t('Loading original…', 'Загрузка оригинала…');
 
       img.onload = () => {
         // YouTube returns a 120x90 grey placeholder when maxresdefault doesn't exist

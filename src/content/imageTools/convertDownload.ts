@@ -1,6 +1,7 @@
 import { sendToBackground } from '@/shared/messages';
 import type { ImageDownloadFormat } from '@/storage/schema';
 import { imageFilename, mimeFromDataUrl } from '@/utils/filename';
+import { t } from '@/utils/i18n';
 import { readLocalImageAsDataUrl, type DetectedImage } from './detector';
 
 async function convertDataUrl(dataUrl: string, target: 'png' | 'jpeg'): Promise<string> {
@@ -11,7 +12,8 @@ async function convertDataUrl(dataUrl: string, target: 'png' | 'jpeg'): Promise<
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
     el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error('Не удалось конвертировать изображение'));
+    el.onerror = () =>
+      reject(new Error(t('Could not convert image', 'Не удалось конвертировать изображение')));
     el.src = dataUrl;
   });
 

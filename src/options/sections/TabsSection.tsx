@@ -3,6 +3,7 @@ import { RadioList, type RadioOption } from '@/components/RadioList';
 import { SettingGroup, SettingRow } from '@/components/SettingGroup';
 import { Toggle } from '@/components/Toggle';
 import type { Settings, SettingsPatch, TabReturnMode } from '@/storage/schema';
+import { createTranslator } from '@/utils/i18n';
 import styles from './shared.module.css';
 
 interface Props {
@@ -10,65 +11,79 @@ interface Props {
   patch: (delta: SettingsPatch) => void;
 }
 
-const MODE_OPTIONS: readonly RadioOption<TabReturnMode>[] = [
-  {
-    value: 'last-active',
-    title: 'Возвращаться на последнюю активную вкладку',
-    subtitle: 'Переключает на вкладку, которую вы просматривали непосредственно перед текущей',
-    badge: 'Рекомендуется',
-  },
-  {
-    value: 'source',
-    title: 'Возвращаться на вкладку-источник',
-    subtitle:
-      'Возвращает на вкладку, из которой была открыта текущая (цепочка закрытий поддерживается)',
-  },
-  {
-    value: 'default',
-    title: 'Стандартное поведение браузера',
-    subtitle: 'Оставляет нативный порядок переключения вкладок Chromium без изменений',
-  },
-];
-
 export function TabsSection({ settings, patch }: Props) {
+  const t = createTranslator(settings.appearance.locale);
   const disabled = !settings.tabs.smartReturn;
+
+  const modeOptions: readonly RadioOption<TabReturnMode>[] = [
+    {
+      value: 'last-active',
+      title: t('Return to last active tab', 'Возвращаться на последнюю активную вкладку'),
+      subtitle: t(
+        'Switches back to the tab you were viewing right before the current one',
+        'Переключает на вкладку, которую вы просматривали непосредственно перед текущей',
+      ),
+      badge: t('Recommended', 'Рекомендуется'),
+    },
+    {
+      value: 'source',
+      title: t('Return to opener tab', 'Возвращаться на вкладку-источник'),
+      subtitle: t(
+        'Returns to the tab that opened the current one (supports closing chains)',
+        'Возвращает на вкладку, из которой была открыта текущая (цепочка закрытий поддерживается)',
+      ),
+    },
+    {
+      value: 'default',
+      title: t('Default browser behavior', 'Стандартное поведение браузера'),
+      subtitle: t(
+        'Keeps Chromium’s native tab-closing order unchanged',
+        'Оставляет нативный порядок переключения вкладок Chromium без изменений',
+      ),
+    },
+  ];
 
   return (
     <div className={styles.stack}>
       <SettingGroup title="Smart Tab Return">
         <SettingRow
           label="Smart Tab Return"
-          description="После закрытия вкладки возвращает вас на ту вкладку, с которой вы пришли"
+          description={t(
+            'When you close a tab, jump right back to the tab you came from',
+            'После закрытия вкладки возвращает вас на ту вкладку, с которой вы пришли',
+          )}
           icon={<Layers size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={settings.tabs.smartReturn}
               onChange={(smartReturn) => patch({ tabs: { smartReturn } })}
-              ariaLabel="Включить Smart Tab Return"
+              ariaLabel={t('Enable Smart Tab Return', 'Включить Smart Tab Return')}
             />
           }
         />
-        <SettingRow label="Как это работает" stacked>
+        <SettingRow label={t('How it works', 'Как это работает')} stacked>
           <div className={styles.flowBox}>
-            <span className={styles.flowStep}>Вкладка #2: YouTube</span>
+            <span className={styles.flowStep}>{t('Tab #2: YouTube', 'Вкладка #2: YouTube')}</span>
             <ArrowRight size={14} aria-hidden="true" />
-            <span className={styles.flowStep}>Открыта #10: Google</span>
+            <span className={styles.flowStep}>
+              {t('Opened #10: Google', 'Открыта #10: Google')}
+            </span>
             <ArrowRight size={14} aria-hidden="true" />
-            <span className={styles.flowStep}>Закрытие #10</span>
+            <span className={styles.flowStep}>{t('Close #10', 'Закрытие #10')}</span>
             <ArrowRight size={14} aria-hidden="true" />
             <span className={`${styles.flowStep} ${styles.flowStepHighlight}`}>
-              Возврат на #2: YouTube
+              {t('Back to #2: YouTube', 'Возврат на #2: YouTube')}
             </span>
           </div>
         </SettingRow>
       </SettingGroup>
 
-      <SettingGroup title="Режим возврата">
+      <SettingGroup title={t('Return Mode', 'Режим возврата')}>
         <RadioList
           value={settings.tabs.mode}
-          options={MODE_OPTIONS}
+          options={modeOptions}
           disabled={disabled}
-          ariaLabel="Режим Smart Tab Return"
+          ariaLabel={t('Smart Tab Return mode', 'Режим Smart Tab Return')}
           onChange={(mode) => patch({ tabs: { mode } })}
         />
       </SettingGroup>

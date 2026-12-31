@@ -1,3 +1,4 @@
+import { t } from '@/utils/i18n';
 import { copyTextToClipboard } from '../ui/clipboard';
 import { getTahoeHost } from '../ui/host';
 import { createIcon } from '../ui/icons';
@@ -90,12 +91,12 @@ export class QrModal {
 
     const safeUrl = parseSafeHttpUrl(payload);
     const wifi = safeUrl ? null : parseWifiQr(payload);
-    const kindLabel = safeUrl ? 'Ссылка' : wifi ? 'Wi-Fi' : 'Текст';
+    const kindLabel = safeUrl ? t('Link', 'Ссылка') : wifi ? 'Wi-Fi' : t('Text', 'Текст');
 
     const modal = document.createElement('div');
     modal.className = 'bp-glass bp-qr-modal bp-animated';
     modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-label', 'Результат сканирования QR-кода');
+    modal.setAttribute('aria-label', t('QR code scan result', 'Результат сканирования QR-кода'));
     modal.addEventListener('click', (e) => e.stopPropagation());
 
     // Header
@@ -104,7 +105,7 @@ export class QrModal {
 
     const titleWrap = document.createElement('div');
     titleWrap.className = 'bp-popover-title';
-    titleWrap.append(createIcon('qr', 16), document.createTextNode('QR-код'));
+    titleWrap.append(createIcon('qr', 16), document.createTextNode(t('QR Code', 'QR-код')));
 
     const badge = document.createElement('span');
     badge.className = 'bp-badge';
@@ -114,8 +115,8 @@ export class QrModal {
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'bp-mini-btn';
-    closeBtn.title = 'Закрыть (Esc)';
-    closeBtn.setAttribute('aria-label', 'Закрыть');
+    closeBtn.title = t('Close (Esc)', 'Закрыть (Esc)');
+    closeBtn.setAttribute('aria-label', t('Close', 'Закрыть'));
     closeBtn.appendChild(createIcon('close', 14));
     closeBtn.addEventListener('click', () => this.close());
 
@@ -129,12 +130,12 @@ export class QrModal {
     if (wifi) {
       const ssidLine = document.createElement('div');
       ssidLine.className = 'bp-qr-kv';
-      ssidLine.textContent = `Сеть: ${wifi.ssid} (${wifi.security})`;
+      ssidLine.textContent = `${t('Network', 'Сеть')}: ${wifi.ssid} (${wifi.security})`;
       body.appendChild(ssidLine);
       if (wifi.password) {
         const passLine = document.createElement('div');
         passLine.className = 'bp-qr-kv';
-        passLine.textContent = `Пароль: ${wifi.password}`;
+        passLine.textContent = `${t('Password', 'Пароль')}: ${wifi.password}`;
         body.appendChild(passLine);
       }
     } else {
@@ -150,7 +151,10 @@ export class QrModal {
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'bp-btn-primary';
-      openBtn.append(createIcon('external', 14), document.createTextNode('Открыть ссылку'));
+      openBtn.append(
+        createIcon('external', 14),
+        document.createTextNode(t('Open link', 'Открыть ссылку')),
+      );
       openBtn.addEventListener('click', () => {
         window.open(safeUrl, '_blank', 'noopener,noreferrer');
         this.close();
@@ -162,10 +166,13 @@ export class QrModal {
       const copyPassBtn = document.createElement('button');
       copyPassBtn.type = 'button';
       copyPassBtn.className = 'bp-btn-primary';
-      copyPassBtn.append(createIcon('copy', 14), document.createTextNode('Копировать пароль'));
+      copyPassBtn.append(
+        createIcon('copy', 14),
+        document.createTextNode(t('Copy password', 'Копировать пароль')),
+      );
       copyPassBtn.addEventListener('click', () => {
         void copyTextToClipboard(wifi.password).then(() => {
-          getTahoeHost().toast('Пароль Wi-Fi скопирован', 'success');
+          getTahoeHost().toast(t('Wi-Fi password copied', 'Пароль Wi-Fi скопирован'), 'success');
           this.close();
         });
       });
@@ -175,10 +182,13 @@ export class QrModal {
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = safeUrl || wifi?.password ? 'bp-btn-ghost' : 'bp-btn-primary';
-    copyBtn.append(createIcon('copy', 14), document.createTextNode('Копировать'));
+    copyBtn.append(createIcon('copy', 14), document.createTextNode(t('Copy', 'Копировать')));
     copyBtn.addEventListener('click', () => {
       void copyTextToClipboard(payload).then(() => {
-        getTahoeHost().toast('Содержимое QR-кода скопировано', 'success');
+        getTahoeHost().toast(
+          t('QR code content copied', 'Содержимое QR-кода скопировано'),
+          'success',
+        );
         this.close();
       });
     });

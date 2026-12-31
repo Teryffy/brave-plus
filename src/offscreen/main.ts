@@ -109,14 +109,14 @@ async function getOcrWorker(languages: string[]): Promise<Worker> {
       emitProgress(info.status, mapStageProgress(info.status, info.progress));
     },
     errorHandler: (err: unknown) => {
-      rejectInit?.(new Error(`Ошибка OCR: ${errorMessage(err)}`));
+      rejectInit?.(new Error(`OCR error: ${errorMessage(err)}`));
     },
   });
 
   const worker = await withTimeout(
     Promise.race([workerPromise, initError]),
     OCR_TIMEOUT_MS,
-    'Превышено время инициализации OCR. Попробуйте выбрать языки «Русский» и «English» (работают офлайн).',
+    'OCR initialization timed out. Try selecting English and Russian (both work offline).',
   );
 
   activeWorker = worker;
@@ -129,7 +129,7 @@ async function recognizePass(worker: Worker, image: Blob, psm: PSM): Promise<Sco
   const res = await withTimeout(
     worker.recognize(image, {}, { text: true, blocks: true }),
     OCR_TIMEOUT_MS,
-    'Превышено время распознавания изображения.',
+    'Image OCR timed out.',
   );
   return extractCleanOcrResult(res.data);
 }
@@ -204,7 +204,7 @@ function writeClipboardFallback(text: string): void {
     // Offscreen documents rely on execCommand('copy') for background clipboard fallback.
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     const ok = document.execCommand('copy');
-    if (!ok) throw new Error('Не удалось скопировать текст в буфер обмена');
+    if (!ok) throw new Error('Failed to copy text to clipboard');
   } finally {
     textarea.remove();
   }

@@ -16,6 +16,7 @@ import brandIconUrl from '@/assets/brand.svg';
 import { Button } from '@/components/Button';
 import { useSettings } from '@/hooks/useSettings';
 import { STYLE_PRESETS } from '@/storage/presets';
+import { createTranslator, setUiLocale, type UiLocale } from '@/utils/i18n';
 import styles from './App.module.css';
 import { AiSection } from './sections/AiSection';
 import { AppearanceSection } from './sections/AppearanceSection';
@@ -32,8 +33,8 @@ type SectionId =
 
 interface NavCategory {
   id: SectionId;
-  label: string;
-  subtitle: string;
+  label: { en: string; ru: string };
+  subtitle: { en: string; ru: string };
   color: string;
   icon: ReactNode;
 }
@@ -41,64 +42,91 @@ interface NavCategory {
 const CATEGORIES: readonly NavCategory[] = [
   {
     id: 'images',
-    label: 'Изображения',
-    subtitle: 'Задержка наведения, Google Lens, скачивание, OCR и копирование',
+    label: { en: 'Images', ru: 'Изображения' },
+    subtitle: {
+      en: 'Hover delay, Google Lens, download, QR scanner, OCR, and copy',
+      ru: 'Задержка наведения, Google Lens, скачивание, QR-сканер, OCR и копирование',
+    },
     color: 'linear-gradient(180deg, #409cff, #007aff)',
     icon: <ImageIcon size={15} strokeWidth={1.9} />,
   },
   {
     id: 'text',
-    label: 'Выделение текста',
-    subtitle: 'Плавающая панель, мгновенный перевод внутри Popover и поиск',
+    label: { en: 'Text Selection', ru: 'Выделение текста' },
+    subtitle: {
+      en: 'Floating toolbar, instant inline Popover translation, and web search',
+      ru: 'Плавающая панель, мгновенный перевод внутри Popover и поиск',
+    },
     color: 'linear-gradient(180deg, #6e6ce8, #5856d6)',
     icon: <Type size={15} strokeWidth={1.9} />,
   },
   {
     id: 'video',
-    label: 'Видео',
-    subtitle: 'Автоматический Picture-in-Picture для YouTube, Twitch, Kick и Vimeo',
+    label: { en: 'Video', ru: 'Видео' },
+    subtitle: {
+      en: 'Auto Picture-in-Picture and per-site playback speed memory',
+      ru: 'Автоматический Picture-in-Picture и память скорости видео по сайтам',
+    },
     color: 'linear-gradient(180deg, #ff5e62, #ff2d55)',
     icon: <PictureInPicture2 size={15} strokeWidth={1.9} />,
   },
   {
     id: 'ai',
-    label: 'ИИ',
-    subtitle: 'Мгновенные ответы ИИ прямо в Popover, свой API-ключ или веб-чат',
+    label: { en: 'AI', ru: 'ИИ' },
+    subtitle: {
+      en: 'Instant inline AI answers in Popover, custom API keys, or web chats',
+      ru: 'Мгновенные ответы ИИ прямо в Popover, свой API-ключ или веб-чат',
+    },
     color: 'linear-gradient(180deg, #c66cff, #af52de)',
     icon: <Sparkles size={15} strokeWidth={1.9} />,
   },
   {
     id: 'spell',
-    label: 'Исправление (T9)',
-    subtitle: 'Умные подсказки по ПКМ через LanguageTool и личный словарь',
+    label: { en: 'Spell Check (T9)', ru: 'Исправление (T9)' },
+    subtitle: {
+      en: 'Right-click typo suggestions via LanguageTool and personal dictionary',
+      ru: 'Умные подсказки по ПКМ через LanguageTool и личный словарь',
+    },
     color: 'linear-gradient(180deg, #4cd964, #28a745)',
     icon: <SpellCheck size={15} strokeWidth={1.9} />,
   },
   {
     id: 'tabs',
-    label: 'Вкладки',
-    subtitle: 'Smart Tab Return — возврат на последнюю активную вкладку или вкладку-источник',
+    label: { en: 'Tabs', ru: 'Вкладки' },
+    subtitle: {
+      en: 'Smart Tab Return — jump back to the last active or opener tab',
+      ru: 'Smart Tab Return — возврат на последнюю активную вкладку или вкладку-источник',
+    },
     color: 'linear-gradient(180deg, #5ac8fa, #30b0c7)',
     icon: <Layers size={15} strokeWidth={1.9} />,
   },
   {
     id: 'search',
-    label: 'Умный поиск',
-    subtitle: 'Автоисправление раскладки (пщщпду → google.com), история и перевод',
+    label: { en: 'Smart Search', ru: 'Умный поиск' },
+    subtitle: {
+      en: 'Keyboard layout auto-fix (пщщпду → google.com), history ranking, and translation',
+      ru: 'Автоисправление раскладки (пщщпду → google.com), история и перевод',
+    },
     color: 'linear-gradient(180deg, #ffb340, #ff9500)',
     icon: <Compass size={15} strokeWidth={1.9} />,
   },
   {
     id: 'appearance',
-    label: 'Стили и темы',
-    subtitle: '9 пресетов дизайна, цвета, размытие стекла, скругления и анимации',
+    label: { en: 'Styles & Themes', ru: 'Стили и темы' },
+    subtitle: {
+      en: '9 design presets, accent colors, glass blur, corner radius, and animations',
+      ru: '9 пресетов дизайна, цвета, размытие стекла, скругления и анимации',
+    },
     color: 'linear-gradient(180deg, #ff6482, #e03c68)',
     icon: <Palette size={15} strokeWidth={1.9} />,
   },
   {
     id: 'backup',
-    label: 'Бэкап и перенос',
-    subtitle: 'Сохранение всех настроек в .json файл, импорт перетаскиванием и сброс',
+    label: { en: 'Backup & Sync', ru: 'Бэкап и перенос' },
+    subtitle: {
+      en: 'Save all settings to a .json file, drag-and-drop import, and reset',
+      ru: 'Сохранение всех настроек в .json файл, импорт перетаскиванием и сброс',
+    },
     color: 'linear-gradient(180deg, #8e8e93, #636366)',
     icon: <FolderSync size={15} strokeWidth={1.9} />,
   },
@@ -117,6 +145,15 @@ export function App() {
   const [active, setActive] = useState<SectionId>(initial.section);
   const [showWelcome, setShowWelcome] = useState<boolean>(initial.welcome);
 
+  const locale: UiLocale = settings.appearance.locale;
+  const t = createTranslator(locale);
+
+  useEffect(() => {
+    setUiLocale(locale);
+    document.documentElement.lang = locale;
+    document.title = locale === 'ru' ? 'Brave+ — Настройки' : 'Brave+ — Settings';
+  }, [locale]);
+
   useEffect(() => {
     const onHashChange = () => {
       const next = resolveHashSection();
@@ -134,12 +171,12 @@ export function App() {
 
   const current = CATEGORIES.find((c) => c.id === active) ?? CATEGORIES[0]!;
   const presetMeta = STYLE_PRESETS.find((p) => p.id === settings.appearance.preset);
-  const version = chrome.runtime?.getManifest?.().version ?? '2.3.0';
+  const version = chrome.runtime?.getManifest?.().version ?? '2.5.0';
 
   return (
     <div className={styles.viewport}>
       <div className={styles.window}>
-        <aside className={styles.sidebar} aria-label="Разделы настроек">
+        <aside className={styles.sidebar} aria-label={t('Settings sections', 'Разделы настроек')}>
           <div className={styles.brand}>
             <img src={brandIconUrl} alt="" className={styles.brandIcon} />
             <div className={styles.brandMeta}>
@@ -164,13 +201,13 @@ export function App() {
                 >
                   {item.icon}
                 </span>
-                <span>{item.label}</span>
+                <span>{item.label[locale]}</span>
               </button>
             ))}
           </nav>
 
           <div className={styles.sidebarFooter}>
-            <span>Версия {version}</span>
+            <span>{t(`Version ${version}`, `Версия ${version}`)}</span>
             <span>MV3</span>
           </div>
         </aside>
@@ -179,15 +216,19 @@ export function App() {
           {showWelcome && (
             <div className={styles.welcomeBanner} role="status">
               <div className={styles.welcomeText}>
-                <span className={styles.welcomeTitle}>Добро пожаловать в Brave+</span>
+                <span className={styles.welcomeTitle}>
+                  {t('Welcome to Brave+', 'Добро пожаловать в Brave+')}
+                </span>
                 <span className={styles.welcomeDesc}>
-                  Все функции уже готовы к работе. Настройте панели и стиль под себя — изменения
-                  применяются мгновенно во всех открытых вкладках.
+                  {t(
+                    'All tools are ready to go. Customize toolbars and visual style below — changes apply live across every open tab.',
+                    'Все функции уже готовы к работе. Настройте панели и стиль под себя — изменения применяются мгновенно во всех открытых вкладках.',
+                  )}
                 </span>
               </div>
               <Button
                 variant="ghost"
-                aria-label="Скрыть приветствие"
+                aria-label={t('Dismiss welcome banner', 'Скрыть приветствие')}
                 onClick={() => setShowWelcome(false)}
               >
                 <X size={15} />
@@ -197,18 +238,45 @@ export function App() {
 
           <header className={styles.pageHeader}>
             <div>
-              <h1 className={styles.pageTitle}>{current.label}</h1>
-              <p className={styles.pageSubtitle}>{current.subtitle}</p>
+              <h1 className={styles.pageTitle}>{current.label[locale]}</h1>
+              <p className={styles.pageSubtitle}>{current.subtitle[locale]}</p>
             </div>
-            {loaded && (
-              <span
-                className={styles.syncPill}
-                title="Настройки синхронизируются через chrome.storage.sync"
+            <div className={styles.headerRight}>
+              <div
+                className={styles.langSwitch}
+                role="group"
+                aria-label={t('Interface language', 'Язык интерфейса')}
               >
-                <CheckCircle2 size={13} strokeWidth={2.2} />
-                Синхронизировано
-              </span>
-            )}
+                <button
+                  type="button"
+                  className={styles.langBtn}
+                  aria-pressed={locale === 'en'}
+                  onClick={() => patch({ appearance: { locale: 'en' } })}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  className={styles.langBtn}
+                  aria-pressed={locale === 'ru'}
+                  onClick={() => patch({ appearance: { locale: 'ru' } })}
+                >
+                  RU
+                </button>
+              </div>
+              {loaded && (
+                <span
+                  className={styles.syncPill}
+                  title={t(
+                    'Settings sync automatically via chrome.storage.sync',
+                    'Настройки синхронизируются через chrome.storage.sync',
+                  )}
+                >
+                  <CheckCircle2 size={13} strokeWidth={2.2} />
+                  {t('Synced', 'Синхронизировано')}
+                </span>
+              )}
+            </div>
           </header>
 
           <div key={active} className={styles.sectionBody}>
@@ -220,7 +288,9 @@ export function App() {
             {active === 'tabs' && <TabsSection settings={settings} patch={patch} />}
             {active === 'search' && <SearchSection settings={settings} patch={patch} />}
             {active === 'appearance' && <AppearanceSection settings={settings} patch={patch} />}
-            {active === 'backup' && <BackupSection onImported={replace} reset={reset} />}
+            {active === 'backup' && (
+              <BackupSection locale={locale} onImported={replace} reset={reset} />
+            )}
           </div>
         </main>
       </div>

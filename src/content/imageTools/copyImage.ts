@@ -1,5 +1,6 @@
 import { sendToBackground } from '@/shared/messages';
 import { dataUrlToBlob } from '@/utils/dataUrl';
+import { t } from '@/utils/i18n';
 import { readLocalImageAsDataUrl, type DetectedImage } from './detector';
 
 async function blobToPng(blob: Blob): Promise<Blob> {
@@ -29,7 +30,8 @@ async function blobToPng(blob: Blob): Promise<Blob> {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Не удалось декодировать изображение'));
+      el.onerror = () =>
+        reject(new Error(t('Could not decode image', 'Не удалось декодировать изображение')));
       el.src = objectUrl;
     });
     const canvas = document.createElement('canvas');
@@ -39,7 +41,10 @@ async function blobToPng(blob: Blob): Promise<Blob> {
     if (!ctx) throw new Error('Canvas context unavailable');
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!png) throw new Error('Не удалось конвертировать изображение в PNG');
+    if (!png)
+      throw new Error(
+        t('Could not convert image to PNG', 'Не удалось конвертировать изображение в PNG'),
+      );
     return png;
   } finally {
     URL.revokeObjectURL(objectUrl);
@@ -62,7 +67,12 @@ async function resolveImageBlob(detected: DetectedImage): Promise<Blob> {
  */
 export async function copyImageToClipboard(detected: DetectedImage): Promise<void> {
   if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
-    throw new Error('Копирование изображений доступно только на защищённых (HTTPS) страницах');
+    throw new Error(
+      t(
+        'Copying images is only available on secure (HTTPS) pages',
+        'Копирование изображений доступно только на защищённых (HTTPS) страницах',
+      ),
+    );
   }
 
   const pngPromise = (async () => blobToPng(await resolveImageBlob(detected)))();
@@ -72,7 +82,13 @@ export async function copyImageToClipboard(detected: DetectedImage): Promise<voi
     // Re-throw the underlying fetch/conversion error if that is what failed.
     await pngPromise;
     if (error instanceof Error) {
-      throw new Error('Браузер заблокировал запись изображения в буфер обмена', { cause: error });
+      throw new Error(
+        t(
+          'Browser blocked writing the image to the clipboard',
+          'Браузер заблокировал запись изображения в буфер обмена',
+        ),
+        { cause: error },
+      );
     }
     throw error;
   }

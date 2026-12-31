@@ -6,6 +6,7 @@ import { SettingGroup, SettingRow } from '@/components/SettingGroup';
 import { Toggle } from '@/components/Toggle';
 import { sendToBackground } from '@/shared/messages';
 import type { Settings, SettingsPatch } from '@/storage/schema';
+import { createTranslator } from '@/utils/i18n';
 import styles from './shared.module.css';
 
 interface Props {
@@ -20,6 +21,7 @@ interface TopSite {
 }
 
 export function SearchSection({ settings, patch }: Props) {
+  const t = createTranslator(settings.appearance.locale);
   const [topSites, setTopSites] = useState<TopSite[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -53,85 +55,140 @@ export function SearchSection({ settings, patch }: Props) {
   return (
     <div className={styles.stack}>
       <Notice
-        title="Работает в 3 местах сразу — без настройки прав"
+        title={t(
+          'Works in 3 places automatically — no extra setup',
+          'Работает в 3 местах сразу — без настройки прав',
+        )}
         tone="info"
         icon={<Compass size={16} />}
       >
-        <strong>1. Обычная адресная строка:</strong> напишите <strong>пщщпду</strong> (или{' '}
-        <strong>нщгегиу</strong>, <strong>мл</strong>) и нажмите Enter — браузер сразу откроет{' '}
-        <strong>google.com</strong> (самый популярный у вас домен).
-        <br />
-        <strong>2. Живые подсказки в адресной строке:</strong> введите{' '}
-        <span className={styles.kbd}>b</span> + <span className={styles.kbd}>Пробел</span> для
-        мгновенного списка ваших сайтов и перевода.
-        <br />
-        <strong>3. Поисковые сайты:</strong> на Google, Brave Search, Яндексе, Bing и DuckDuckGo
-        панель показывает ваши популярные сайты и перевод прямо над строкой поиска.
+        {settings.appearance.locale === 'ru' ? (
+          <>
+            <strong>1. Обычная адресная строка:</strong> напишите <strong>пщщпду</strong> (или{' '}
+            <strong>нщгегиу</strong>, <strong>мл</strong>) и нажмите Enter — браузер сразу откроет{' '}
+            <strong>google.com</strong> (самый популярный у вас домен).
+            <br />
+            <strong>2. Живые подсказки в адресной строке:</strong> введите{' '}
+            <span className={styles.kbd}>b</span> + <span className={styles.kbd}>Пробел</span> для
+            мгновенного списка ваших сайтов и перевода.
+            <br />
+            <strong>3. Поисковые сайты:</strong> на Google, Brave Search, Яндексе, Bing и DuckDuckGo
+            панель показывает ваши популярные сайты и перевод прямо над строкой поиска.
+          </>
+        ) : (
+          <>
+            <strong>1. Regular address bar:</strong> type <strong>пщщпду</strong> (or{' '}
+            <strong>нщгегиу</strong>, <strong>мл</strong>) in the wrong keyboard layout and press
+            Enter — Brave+ opens <strong>google.com</strong> (your most-visited match).
+            <br />
+            <strong>2. Live Omnibox suggestions:</strong> type <span className={styles.kbd}>b</span>{' '}
+            + <span className={styles.kbd}>Space</span> for instant personal site matches and
+            translation.
+            <br />
+            <strong>3. Search engines:</strong> on Google, Brave Search, Yandex, Bing, and
+            DuckDuckGo, a compact helper bar shows your top matching sites and inline translation.
+          </>
+        )}
       </Notice>
 
-      <SettingGroup title="Умный поиск и раскладка">
+      <SettingGroup title={t('Smart Search & Keyboard Layout', 'Умный поиск и раскладка')}>
         <SettingRow
-          label="Автопереход из обычной адресной строки"
-          description="Мгновенно перенаправляет ошибочную раскладку (пщщпду → google.com) при нажатии Enter без префикса"
+          label={t(
+            'Auto-redirect from the regular address bar',
+            'Автопереход из обычной адресной строки',
+          )}
+          description={t(
+            'Instantly redirects mistyped layout queries (пщщпду → google.com) when pressing Enter without a prefix',
+            'Мгновенно перенаправляет ошибочную раскладку (пщщпду → google.com) при нажатии Enter без префикса',
+          )}
           icon={<Navigation size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={settings.search.addressBarRedirect}
               onChange={(addressBarRedirect) => patch({ search: { addressBarRedirect } })}
-              ariaLabel="Автопереход из обычной адресной строки"
+              ariaLabel={t(
+                'Auto-redirect from the regular address bar',
+                'Автопереход из обычной адресной строки',
+              )}
             />
           }
         />
         <SettingRow
-          label="Умная панель на поисковых страницах"
-          description="Показывает сайты по личной популярности и автоперевод запросов на Google, Brave Search, Яндексе и Bing"
+          label={t('Smart helper bar on search pages', 'Умная панель на поисковых страницах')}
+          description={t(
+            'Shows sites ranked by personal popularity and live query translation on Google, Brave Search, Yandex, and Bing',
+            'Показывает сайты по личной популярности и автоперевод запросов на Google, Brave Search, Яндексе и Bing',
+          )}
           icon={<Globe size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={settings.search.searchPageHelper}
               onChange={(searchPageHelper) => patch({ search: { searchPageHelper } })}
-              ariaLabel="Умная панель на поисковых страницах"
+              ariaLabel={t(
+                'Smart helper bar on search pages',
+                'Умная панель на поисковых страницах',
+              )}
             />
           }
         />
         <SettingRow
-          label="Автоисправление раскладки (ЙЦУКЕН ⇄ QWERTY)"
-          description="Преобразует ошибочную раскладку вроде «пщщпду» в «google.com» и «ghbdtn» в «привет»"
+          label={t(
+            'Keyboard Layout Auto-Fix (ЙЦУКЕН ⇄ QWERTY)',
+            'Автоисправление раскладки (ЙЦУКЕН ⇄ QWERTY)',
+          )}
+          description={t(
+            'Converts wrong-layout input like “пщщпду” into “google.com” and “ghbdtn” into “привет”',
+            'Преобразует ошибочную раскладку вроде «пщщпду» в «google.com» и «ghbdtn» в «привет»',
+          )}
           icon={<Keyboard size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={settings.search.layoutFix}
               onChange={(layoutFix) => patch({ search: { layoutFix } })}
-              ariaLabel="Автоисправление раскладки в поиске"
+              ariaLabel={t('Keyboard layout auto-fix', 'Автоисправление раскладки в поиске')}
             />
           }
         />
         <SettingRow
-          label="Сортировать сайты по личной популярности"
-          description="Анализирует вашу историю посещений за 90 дней, чтобы любимые сайты всегда были первыми"
+          label={t(
+            'Rank sites by personal visit frequency',
+            'Сортировать сайты по личной популярности',
+          )}
+          description={t(
+            'Analyzes the last 90 days of local browser history so your favorite sites always come first',
+            'Анализирует вашу историю посещений за 90 дней, чтобы любимые сайты всегда были первыми',
+          )}
           icon={<History size={17} strokeWidth={1.75} />}
           control={
             <Toggle
               checked={settings.search.useHistory}
               onChange={(useHistory) => patch({ search: { useHistory } })}
-              ariaLabel="Использовать историю для ранжирования сайтов"
+              ariaLabel={t(
+                'Use history to rank sites',
+                'Использовать историю для ранжирования сайтов',
+              )}
             />
           }
         />
       </SettingGroup>
 
       <SettingGroup
-        title="Ваш индекс популярных сайтов"
+        title={t('Your Popular Sites Index', 'Ваш индекс популярных сайтов')}
         aside={
           <Button variant="ghost" disabled={refreshing} onClick={handleRefresh}>
             <RefreshCw size={14} />
-            {refreshing ? 'Обновление…' : 'Обновить из истории'}
+            {refreshing
+              ? t('Refreshing…', 'Обновление…')
+              : t('Refresh from history', 'Обновить из истории')}
           </Button>
         }
       >
         <SettingRow
-          label="Топ-10 сайтов для автовыдачи"
-          description="Именно в этом порядке Brave+ выбирает сайт при совпадении по раскладке"
+          label={t('Top 10 sites for auto-suggestions', 'Топ-10 сайтов для автовыдачи')}
+          description={t(
+            'Brave+ picks matching domains in this priority order',
+            'Именно в этом порядке Brave+ выбирает сайт при совпадении по раскладке',
+          )}
           stacked
         >
           {topSites.length > 0 ? (
@@ -144,7 +201,7 @@ export function SearchSection({ settings, patch }: Props) {
               ))}
             </div>
           ) : (
-            <p className={styles.emptyText}>Индекс загружается…</p>
+            <p className={styles.emptyText}>{t('Loading index…', 'Индекс загружается…')}</p>
           )}
         </SettingRow>
       </SettingGroup>

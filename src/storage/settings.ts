@@ -1,3 +1,4 @@
+import { t } from '@/utils/i18n';
 import { isPlainObject } from '@/utils/object';
 import { getDictionary } from './dictionary';
 import {
@@ -126,10 +127,12 @@ export function parseBackupJson(rawText: string): {
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    throw new Error('Файл не является корректным JSON.');
+    throw new Error(t('File is not valid JSON.', 'Файл не является корректным JSON.'));
   }
   if (!isPlainObject(parsed)) {
-    throw new Error('Некорректный формат файла настроек Brave+.');
+    throw new Error(
+      t('Invalid Brave+ settings file format.', 'Некорректный формат файла настроек Brave+.'),
+    );
   }
 
   // Accept either full SettingsBackup wrapper or a raw Settings object.
@@ -145,7 +148,9 @@ export function parseBackupJson(rawText: string): {
     'spell',
   ].some((k) => k in rawSettings);
   if (!hasKnownSection) {
-    throw new Error('В файле не найдены настройки Brave+.');
+    throw new Error(
+      t('No Brave+ settings were found in this file.', 'В файле не найдены настройки Brave+.'),
+    );
   }
 
   const settings = normalizeSettings(rawSettings);

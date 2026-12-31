@@ -1,3 +1,5 @@
+import { t } from '@/utils/i18n';
+
 /**
  * Typed message protocol between content scripts, extension pages,
  * the background service worker and the offscreen document.
@@ -118,7 +120,13 @@ export class MessageError extends Error {
 }
 
 function unwrap<T>(response: Envelope<T> | undefined): T {
-  if (!response) throw new MessageError('Нет ответа от расширения. Обновите страницу.');
+  if (!response)
+    throw new MessageError(
+      t(
+        'No response from the extension. Try reloading the page.',
+        'Нет ответа от расширения. Обновите страницу.',
+      ),
+    );
   if (!response.ok) throw new MessageError(response.error);
   return response.data;
 }
@@ -136,7 +144,12 @@ export async function sendToBackground<K extends BackgroundType>(
   } catch (error) {
     if (error instanceof MessageError) throw error;
     // "Extension context invalidated" after an update/reload of the extension.
-    throw new MessageError('Расширение было обновлено. Перезагрузите страницу.');
+    throw new MessageError(
+      t(
+        'The extension was updated. Please reload the page.',
+        'Расширение было обновлено. Перезагрузите страницу.',
+      ),
+    );
   }
 }
 
@@ -157,5 +170,5 @@ export function isEventMessage(message: unknown): message is EventMessage {
 
 export function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
-  return typeof error === 'string' ? error : 'Неизвестная ошибка';
+  return typeof error === 'string' ? error : t('Unknown error', 'Неизвестная ошибка');
 }

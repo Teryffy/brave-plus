@@ -1,4 +1,5 @@
 import { getSettings, watchSettings, type Settings } from '@/storage/settings';
+import { setUiLocale } from '@/utils/i18n';
 import { ImageToolsController } from './imageTools';
 import { AutoPipController } from './pip';
 import { SearchHelperController } from './search';
@@ -16,6 +17,7 @@ async function bootstrap(): Promise<void> {
   win[INIT_FLAG] = true;
 
   const settings = await getSettings();
+  setUiLocale(settings.appearance.locale);
   const host = getTahoeHost();
   host.applyAppearance(settings.appearance);
 
@@ -28,6 +30,7 @@ async function bootstrap(): Promise<void> {
   new ScreenSnipController(imageTools.getOcrModal());
 
   const applySettings = (next: Settings) => {
+    setUiLocale(next.appearance.locale);
     host.applyAppearance(next.appearance);
     imageTools.updateSettings(next.imageTools);
     textTools.updateSettings(next.textTools, next.ai);
