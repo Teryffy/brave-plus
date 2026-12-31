@@ -134,7 +134,7 @@ export function App() {
 
   const current = CATEGORIES.find((c) => c.id === active) ?? CATEGORIES[0]!;
   const presetMeta = STYLE_PRESETS.find((p) => p.id === settings.appearance.preset);
-  const version = chrome.runtime?.getManifest?.().version ?? '2.2.0';
+  const version = chrome.runtime?.getManifest?.().version ?? '2.2.1';
 
   return (
     <div className={styles.viewport}>

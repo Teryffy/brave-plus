@@ -6,7 +6,7 @@
 
 **Набор повседневных инструментов для браузеров Chromium в стиле macOS Tahoe (Liquid Glass)**
 
-![Version](https://img.shields.io/badge/Version-2.2.0-34c759?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2.2.1-34c759?style=flat-square)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-007aff?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0_Strict-3178c6?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logoColor=000)

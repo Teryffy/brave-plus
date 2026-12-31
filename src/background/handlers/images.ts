@@ -47,14 +47,16 @@ export const takeLensImage: Handlers['lens:take-image'] = async ({ id }) => {
   return image;
 };
 
-/** jobId → tabId, so OCR progress from the offscreen document reaches the right tab. */
-const ocrJobs = new Map<string, number>();
+/** jobId → { tabId, frameId }, so OCR progress reaches the exact tab/frame. */
+const ocrJobs = new Map<string, { tabId: number; frameId?: number }>();
 
 export const recognizeText: Handlers['image:ocr'] = async ({ jobId, url, dataUrl }, sender) => {
   const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
   if (!image) throw new Error('Нет изображения для распознавания');
   const { ocr } = await getSettings();
-  if (sender.tab?.id !== undefined) ocrJobs.set(jobId, sender.tab.id);
+  if (sender.tab?.id !== undefined) {
+    ocrJobs.set(jobId, { tabId: sender.tab.id, frameId: sender.frameId });
+  }
   try {
     await ensureOffscreenDocument();
     return await sendToOffscreen('offscreen:ocr', {
@@ -68,8 +70,9 @@ export const recognizeText: Handlers['image:ocr'] = async ({ jobId, url, dataUrl
 };
 
 export function relayOcrProgress(progress: OcrProgress): void {
-  const tabId = ocrJobs.get(progress.jobId);
-  if (tabId === undefined) return;
+  const target = ocrJobs.get(progress.jobId);
+  if (!target) return;
   const message: EventMessage = { event: 'ocr:progress', payload: progress };
-  chrome.tabs.sendMessage(tabId, message).catch(() => undefined);
+  const options = target.frameId !== undefined ? { frameId: target.frameId } : undefined;
+  chrome.tabs.sendMessage(target.tabId, message, options).catch(() => undefined);
 }

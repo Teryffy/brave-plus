@@ -13,7 +13,7 @@ export async function fetchImageAsDataUrl(url: string): Promise<string> {
 
   const response = await fetch(url, {
     credentials: 'include',
-    cache: 'force-cache',
+    cache: 'default',
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`Не удалось загрузить изображение (HTTP ${response.status})`);

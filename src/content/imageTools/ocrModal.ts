@@ -28,6 +28,7 @@ function translateStatus(status: string): string {
 export class OcrModal {
   private modal: HTMLDivElement | null = null;
   private activeJobId = '';
+  private lastPct = 5;
   private progressLabel: HTMLSpanElement | null = null;
   private progressPct: HTMLSpanElement | null = null;
   private progressBar: HTMLDivElement | null = null;
@@ -49,8 +50,7 @@ export class OcrModal {
 
   async recognize(detected: DetectedImage): Promise<void> {
     const jobId = crypto.randomUUID();
-    this.activeJobId = jobId;
-    this.openLoading(detected.rect);
+    this.openLoading(detected.rect, jobId);
 
     try {
       const dataUrl = await readLocalImageAsDataUrl(detected);
@@ -66,8 +66,10 @@ export class OcrModal {
     }
   }
 
-  private openLoading(anchorRect: DOMRect): void {
+  private openLoading(anchorRect: DOMRect, jobId: string): void {
     this.close(true);
+    this.activeJobId = jobId;
+    this.lastPct = 5;
     const host = getTahoeHost();
 
     const modal = document.createElement('div');
@@ -149,7 +151,8 @@ export class OcrModal {
 
   private handleProgress(update: OcrProgress): void {
     if (!this.modal || update.jobId !== this.activeJobId) return;
-    const pct = Math.max(5, Math.min(100, Math.round(update.progress * 100)));
+    const pct = Math.max(this.lastPct, Math.min(100, Math.round(update.progress * 100)));
+    this.lastPct = pct;
     if (this.progressLabel) this.progressLabel.textContent = translateStatus(update.status);
     if (this.progressPct) this.progressPct.textContent = `${pct}%`;
     if (this.progressBar) this.progressBar.style.width = `${pct}%`;
