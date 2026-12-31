@@ -77,7 +77,7 @@ const CATEGORIES: readonly NavCategory[] = [
   {
     id: 'tabs',
     label: 'Вкладки',
-    subtitle: 'Smart Tab Return — возврат на вкладку-источник после закрытия текущей',
+    subtitle: 'Smart Tab Return — возврат на последнюю активную вкладку или вкладку-источник',
     color: 'linear-gradient(180deg, #5ac8fa, #30b0c7)',
     icon: <Layers size={15} strokeWidth={1.9} />,
   },
@@ -134,7 +134,7 @@ export function App() {
 
   const current = CATEGORIES.find((c) => c.id === active) ?? CATEGORIES[0]!;
   const presetMeta = STYLE_PRESETS.find((p) => p.id === settings.appearance.preset);
-  const version = chrome.runtime?.getManifest?.().version ?? '1.0.0';
+  const version = chrome.runtime?.getManifest?.().version ?? '2.2.0';
 
   return (
     <div className={styles.viewport}>

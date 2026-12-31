@@ -21,12 +21,11 @@
 
 .card {
   border-radius: var(--bp-radius-lg);
-  background: var(--bp-glass-surface);
-  backdrop-filter: blur(var(--bp-blur, 24px)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--bp-blur, 24px)) saturate(185%);
+  background: var(--bp-glass-surface-strong);
   border: 1px solid var(--bp-glass-border);
   box-shadow: var(--bp-shadow-sm), var(--bp-glass-specular);
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .row {

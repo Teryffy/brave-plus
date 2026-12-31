@@ -593,10 +593,20 @@ body {
   font-size: calc(14px * var(--bp-font-scale, 1));
   line-height: 1.48;
   color: var(--bp-text-primary);
-  background: var(--bp-bg-canvas);
-  background-attachment: fixed;
+  background: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Single GPU-promoted fixed backdrop avoids Chromium full-page repaint on scroll. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bp-bg-canvas);
+  pointer-events: none;
+  transform: translateZ(0);
 }
 
 :root[data-animations='false'] *,

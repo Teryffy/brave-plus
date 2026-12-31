@@ -1,5 +1,18 @@
+import { sendToOffscreen } from '@/shared/messages';
+
 const OFFSCREEN_PATH = 'offscreen/index.html';
 let creating: Promise<void> | null = null;
+
+async function waitForOffscreenReady(): Promise<void> {
+  for (let i = 0; i < 20; i++) {
+    try {
+      await sendToOffscreen('offscreen:ping', {});
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+  }
+}
 
 /**
  * Offscreen document hosts the Tesseract OCR worker (service workers cannot
@@ -23,4 +36,5 @@ export async function ensureOffscreenDocument(): Promise<void> {
       creating = null;
     });
   await creating;
+  await waitForOffscreenReady();
 }

@@ -22,7 +22,7 @@ export interface ImageToolsSettings {
   position: PanelPosition;
   /** Delay before showing the panel on hover, in ms (0–1000). */
   hoverDelay: number;
-  /** Delay before hiding the panel after pointer leaves, in ms (80–800). */
+  /** Delay before hiding the panel after pointer leaves, in ms (0–1500). */
   hideDelay: number;
   /** Minimum image width & height in CSS px (60–300). */
   minSize: number;
@@ -38,6 +38,8 @@ export interface TextToolsSettings {
   translateTarget: string;
   /** Delay after selecting text before showing the toolbar, in ms (0–500). */
   showDelay: number;
+  /** Delay before hiding the toolbar after clearing selection, in ms (0–1500). */
+  hideDelay: number;
   /** Minimum number of characters required to trigger Text Tools (1–20). */
   minLength: number;
   /** Also show Text Tools when selecting text inside inputs and textareas. */
@@ -151,6 +153,7 @@ export const DEFAULT_SETTINGS: Settings = {
     ai: true,
     translateTarget: 'auto',
     showDelay: 120,
+    hideDelay: 180,
     minLength: 1,
     showInInputs: true,
   },
@@ -167,7 +170,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   ocr: { languages: ['eng', 'rus'] },
   spell: { enabled: true, language: 'auto', serverUrl: 'https://api.languagetool.org' },
-  tabs: { smartReturn: true, mode: 'source' },
+  tabs: { smartReturn: true, mode: 'last-active' },
   search: {
     layoutFix: true,
     useHistory: true,

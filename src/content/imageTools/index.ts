@@ -293,7 +293,11 @@ export class ImageToolsController {
 
   private scheduleHide(): void {
     this.cancelHide();
-    const delay = Math.max(80, Math.min(800, this.settings.hideDelay));
+    const delay = Math.max(0, Math.min(1500, this.settings.hideDelay));
+    if (delay === 0) {
+      this.hide();
+      return;
+    }
     this.hideTimer = window.setTimeout(() => this.hide(), delay);
   }
 

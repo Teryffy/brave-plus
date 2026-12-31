@@ -191,8 +191,8 @@ export function ImagesSection({ settings, patch }: Props) {
           control={
             <Slider
               value={img.hideDelay}
-              min={80}
-              max={800}
+              min={0}
+              max={1500}
               step={20}
               suffix=" мс"
               disabled={disabled}

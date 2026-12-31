@@ -4,3 +4,4 @@ release
 audio-studio
 package-lock.json
 public/icons
+public/vendor

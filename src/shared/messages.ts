@@ -73,6 +73,7 @@ export interface BackgroundMessages {
 
 /** Requests handled by the offscreen document. */
 export interface OffscreenMessages {
+  'offscreen:ping': { req: Record<string, never>; res: true };
   'offscreen:ocr': { req: { jobId: string; dataUrl: string; languages: string[] }; res: string };
   'offscreen:clipboard': { req: { text: string } };
 }

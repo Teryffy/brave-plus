@@ -1,4 +1,13 @@
-import { Clock, Copy, Globe, Hash, Search, Sparkles, TextCursorInput } from 'lucide-react';
+import {
+  Clock,
+  Copy,
+  Globe,
+  Hash,
+  Search,
+  Sparkles,
+  TextCursorInput,
+  TimerOff,
+} from 'lucide-react';
 import { Select } from '@/components/Select';
 import { SettingGroup, SettingRow } from '@/components/SettingGroup';
 import { Slider } from '@/components/Slider';
@@ -132,6 +141,24 @@ export function TextSection({ settings, patch }: Props) {
               disabled={disabled}
               ariaLabel="Задержка появления Text Tools"
               onChange={(showDelay) => patch({ textTools: { showDelay } })}
+            />
+          }
+        />
+        <SettingRow
+          label="Задержка скрытия"
+          description="Сколько панель остаётся на экране после снятия выделения"
+          icon={<TimerOff size={17} strokeWidth={1.75} />}
+          disabled={disabled}
+          control={
+            <Slider
+              value={txt.hideDelay}
+              min={0}
+              max={1500}
+              step={20}
+              suffix=" мс"
+              disabled={disabled}
+              ariaLabel="Задержка скрытия Text Tools"
+              onChange={(hideDelay) => patch({ textTools: { hideDelay } })}
             />
           }
         />

@@ -101,6 +101,7 @@ export class TextToolsController {
   private selectionRect: DOMRect | null = null;
   private pointerPressed = false;
   private lastPointerUp: { x: number; y: number } | null = null;
+  private hideTimer: number | undefined;
   private readonly popover = new TextPopover();
   private scheduleCheck: ReturnType<typeof debounce<[]>>;
 
@@ -156,9 +157,10 @@ export class TextToolsController {
       if (this.popover.isOpen) return;
       const snap = getDocumentSelection(this.textSettings.showInInputs, this.lastPointerUp);
       if (!snap || snap.text.length < this.textSettings.minLength) {
-        this.hideToolbar();
+        this.scheduleHideToolbar();
         return;
       }
+      this.cancelHideToolbar();
       if (!this.pointerPressed) {
         this.scheduleCheck();
       }
@@ -221,6 +223,7 @@ export class TextToolsController {
   }
 
   private showToolbar(rect: DOMRect): void {
+    this.cancelHideToolbar();
     this.popover.close(true);
     const host = getTahoeHost();
 
@@ -341,7 +344,28 @@ export class TextToolsController {
     });
   }
 
+  private cancelHideToolbar(): void {
+    if (this.hideTimer !== undefined) {
+      window.clearTimeout(this.hideTimer);
+      this.hideTimer = undefined;
+    }
+  }
+
+  private scheduleHideToolbar(): void {
+    this.cancelHideToolbar();
+    const delay = Math.max(0, Math.min(1500, this.textSettings.hideDelay));
+    if (delay === 0) {
+      this.hideToolbar();
+      return;
+    }
+    this.hideTimer = window.setTimeout(() => {
+      this.hideTimer = undefined;
+      this.hideToolbar();
+    }, delay);
+  }
+
   private hideToolbar(): void {
+    this.cancelHideToolbar();
     if (!this.toolbar) return;
     this.toolbar.dataset.open = 'false';
     if (this.moreBtn) {
