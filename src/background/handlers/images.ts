@@ -77,6 +77,13 @@ export const recognizeTextWithAi: Handlers['image:ocr-ai'] = async ({ url, dataU
   return recognizeImageWithAi(image, ai, prompt);
 };
 
+export const scanQrCode: Handlers['image:qr'] = async ({ url, dataUrl }) => {
+  const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
+  if (!image) return null;
+  await ensureOffscreenDocument();
+  return sendToOffscreen('offscreen:qr', { dataUrl: image });
+};
+
 export const captureVisibleTab: Handlers['screen:capture-visible'] = async (_payload, sender) => {
   return chrome.tabs.captureVisibleTab(sender.tab?.windowId, { format: 'png' });
 };

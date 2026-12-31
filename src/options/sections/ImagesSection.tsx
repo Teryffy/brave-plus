@@ -4,6 +4,7 @@ import {
   Download,
   FileImage,
   Maximize2,
+  QrCode,
   ScanText,
   Search,
   Sparkles,
@@ -201,6 +202,20 @@ export function ImagesSection({ settings, patch }: Props) {
               checked={img.hoverZoom}
               onChange={(hoverZoom) => patch({ imageTools: { hoverZoom } })}
               ariaLabel="Включить Hover Zoom по клавише Shift"
+            />
+          }
+        />
+        <SettingRow
+          label="Сканер QR-кодов при наведении"
+          description="Если задержать курсор на картинке с QR-кодом на 1 секунду, в панели появится кнопка «Сканировать QR» (на обычных фото скрыта)"
+          icon={<QrCode size={17} strokeWidth={1.75} />}
+          disabled={disabled}
+          control={
+            <Toggle
+              checked={img.qrScanner}
+              disabled={disabled}
+              onChange={(qrScanner) => patch({ imageTools: { qrScanner } })}
+              ariaLabel="Включить сканер QR-кодов при наведении"
             />
           }
         />

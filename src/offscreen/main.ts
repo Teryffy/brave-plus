@@ -7,6 +7,7 @@ import {
 } from '@/shared/messages';
 import { extractCleanOcrResult, type ScoredOcrResult } from './filterText';
 import { buildEnhancedPng, buildOutlinedTextPng, decodeImageForOcr } from './preprocess';
+import { decodeQrFromDataUrl } from './qrScanner';
 
 /**
  * Offscreen document:
@@ -234,6 +235,10 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) =>
         case 'offscreen:ocr': {
           const { jobId, dataUrl, languages } = message.payload;
           response = { ok: true, data: await runOcr(jobId, dataUrl, languages) };
+          break;
+        }
+        case 'offscreen:qr': {
+          response = { ok: true, data: await decodeQrFromDataUrl(message.payload.dataUrl) };
           break;
         }
         case 'offscreen:clipboard': {

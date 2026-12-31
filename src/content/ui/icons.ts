@@ -12,6 +12,7 @@ import {
   Gauge,
   Globe,
   LoaderCircle,
+  QrCode,
   ScanText,
   Scissors,
   Search,
@@ -45,6 +46,7 @@ export const ICONS = {
   scissors: Scissors,
   speed: Gauge,
   volume: Volume2,
+  qr: QrCode,
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

@@ -1252,4 +1252,86 @@ export const TAHOE_SHADOW_CSS = /* css */ `
   background: var(--bp-btn-hover);
   color: var(--bp-text);
 }
+
+/* Hover QR Scanner button & result modal */
+.bp-qr-pill {
+  appearance: none;
+  border: none;
+  margin: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--bp-accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: bpQrPop 200ms var(--bp-ease-spring);
+  transition: filter 140ms ease, transform 150ms var(--bp-ease-spring);
+}
+
+.bp-qr-pill:hover {
+  filter: brightness(1.08);
+  transform: scale(1.03);
+}
+
+.bp-qr-pill:active {
+  transform: scale(0.96);
+}
+
+@keyframes bpQrPop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.bp-qr-modal {
+  width: 356px;
+  max-width: calc(100vw - 24px);
+  border-radius: 18px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  user-select: text;
+  z-index: 2147483647;
+}
+
+.bp-qr-body {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--bp-sep);
+  background: var(--bp-field-bg);
+  color: var(--bp-text);
+  font-size: 13px;
+  line-height: 1.45;
+  word-break: break-word;
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bp-qr-kv {
+  font-weight: 500;
+}
+
+.bp-qr-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 `;

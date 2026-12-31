@@ -1,5 +1,12 @@
 import { errorMessage, sendToBackground } from '@/shared/messages';
 import type { VideoSettings } from '@/storage/schema';
+import {
+  clampVideoSpeed,
+  getSiteVideoSpeeds,
+  normalizeVideoHost,
+  setSiteVideoSpeed,
+  watchSiteVideoSpeeds,
+} from '@/storage/videoSpeeds';
 import { rafThrottle } from '@/utils/timing';
 import { getTahoeHost } from '../ui/host';
 import { createIcon } from '../ui/icons';
@@ -34,13 +41,16 @@ function findVideoAtPoint(x: number, y: number): HTMLVideoElement | null {
 }
 
 /**
- * Floating macOS Liquid Glass Video Enhancer pill on `<video>` hover:
+ * Floating macOS Liquid Glass Video Enhancer pill on `<video>` hover + Per-Site Speed Memory:
  * - Clean 1-click frame screenshot (no player HUD, copied to clipboard or saved as PNG)
  * - Smooth playback speed control (`0.25x` – `4.0x`, buttons + scroll wheel + click to reset)
+ * - Automatic per-site playback speed persistence (remembers e.g. YouTube 1.5x, Twitch 1x)
  * - Volume boost (`100%` – `300%`) via Web Audio API GainNode
  */
 export class VideoEnhancerController {
   private settings: VideoSettings;
+  private readonly host = normalizeVideoHost(window.location.hostname);
+  private savedSiteSpeed: number | null = null;
   private bar: HTMLDivElement | null = null;
   private speedLabel: HTMLButtonElement | null = null;
   private boostBtn: HTMLButtonElement | null = null;
@@ -48,9 +58,14 @@ export class VideoEnhancerController {
   private insideBar = false;
   private hideTimer: number | undefined;
   private readonly boostMap = new WeakMap<HTMLVideoElement, BoostChain>();
+  private readonly appliedSrcMap = new WeakMap<HTMLVideoElement, string>();
+  private readonly unwatchSpeeds: () => void;
+  private readonly observer: MutationObserver;
 
   private readonly onPointerMove: (e: PointerEvent) => void;
   private readonly onViewportChange: () => void;
+  private readonly onMediaLoadOrPlay: (e: Event) => void;
+  private readonly onRateChange: (e: Event) => void;
 
   constructor(settings: VideoSettings) {
     this.settings = settings;
@@ -80,14 +95,92 @@ export class VideoEnhancerController {
       this.positionBar();
     });
 
+    this.onMediaLoadOrPlay = (e: Event) => {
+      if (!this.settings.rememberSpeedBySite || this.savedSiteSpeed === null) return;
+      if (e.target instanceof HTMLVideoElement) {
+        this.applySavedSpeedToVideo(e.target, false);
+      }
+    };
+
+    this.onRateChange = (e: Event) => {
+      if (e.target instanceof HTMLVideoElement && e.target === this.currentVideo) {
+        this.syncReadouts();
+      }
+    };
+
+    this.observer = new MutationObserver((records) => {
+      if (!this.settings.rememberSpeedBySite || this.savedSiteSpeed === null) return;
+      for (const rec of records) {
+        for (const node of rec.addedNodes) {
+          if (node instanceof HTMLVideoElement) {
+            this.applySavedSpeedToVideo(node, false);
+          } else if (node instanceof Element && node.querySelector('video')) {
+            for (const video of node.querySelectorAll('video')) {
+              this.applySavedSpeedToVideo(video, false);
+            }
+          }
+        }
+      }
+    });
+
+    if (document.documentElement) {
+      this.observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
     document.addEventListener('pointermove', this.onPointerMove, { passive: true });
+    document.addEventListener('loadedmetadata', this.onMediaLoadOrPlay, true);
+    document.addEventListener('play', this.onMediaLoadOrPlay, true);
+    document.addEventListener('ratechange', this.onRateChange, true);
     window.addEventListener('scroll', this.onViewportChange, { passive: true, capture: true });
     window.addEventListener('resize', this.onViewportChange, { passive: true });
+
+    this.unwatchSpeeds = watchSiteVideoSpeeds((speeds) => {
+      this.savedSiteSpeed = this.host ? (speeds[this.host] ?? null) : null;
+      if (this.settings.rememberSpeedBySite && this.savedSiteSpeed !== null) {
+        this.applySavedSpeedToAll(true);
+      }
+      this.syncReadouts();
+    });
+
+    void this.loadInitialSiteSpeed();
+  }
+
+  private async loadInitialSiteSpeed(): Promise<void> {
+    if (!this.host) return;
+    const speeds = await getSiteVideoSpeeds();
+    this.savedSiteSpeed = speeds[this.host] ?? null;
+    if (this.settings.rememberSpeedBySite && this.savedSiteSpeed !== null) {
+      this.applySavedSpeedToAll(true);
+    }
+  }
+
+  private applySavedSpeedToAll(force: boolean): void {
+    for (const video of document.querySelectorAll('video')) {
+      this.applySavedSpeedToVideo(video, force);
+    }
+  }
+
+  private applySavedSpeedToVideo(video: HTMLVideoElement, force: boolean): void {
+    if (!this.settings.rememberSpeedBySite || this.savedSiteSpeed === null) return;
+    const srcKey = video.currentSrc || video.src || `${video.duration || 0}`;
+    const lastKey = this.appliedSrcMap.get(video);
+    if (!force && lastKey === srcKey) return;
+    this.appliedSrcMap.set(video, srcKey);
+
+    if (Math.abs(video.playbackRate - this.savedSiteSpeed) > 0.01) {
+      video.playbackRate = this.savedSiteSpeed;
+    }
+    if (video === this.currentVideo) this.syncReadouts();
   }
 
   updateSettings(settings: VideoSettings): void {
+    const prevRemember = this.settings.rememberSpeedBySite;
     this.settings = settings;
     if (!settings.enhancer) this.hide();
+    if (!prevRemember && settings.rememberSpeedBySite && this.savedSiteSpeed !== null) {
+      this.applySavedSpeedToAll(true);
+    }
+    this.syncReadouts();
   }
 
   private ensureBar(): HTMLDivElement {
@@ -195,6 +288,11 @@ export class VideoEnhancerController {
       const rate = Number(video.playbackRate.toFixed(2));
       this.speedLabel.textContent = `${rate}×`;
       this.speedLabel.dataset.active = String(rate !== 1);
+      const savedHint =
+        this.settings.rememberSpeedBySite && this.savedSiteSpeed !== null && this.host
+          ? ` · сохранено для ${this.host}: ${this.savedSiteSpeed}×`
+          : '';
+      this.speedLabel.title = `Скорость воспроизведения (клик — 1.0×, колесо — шаг 0.25×)${savedHint}`;
     }
     if (this.boostBtn) {
       const boost = this.boostMap.get(video)?.boostPct ?? 100;
@@ -213,7 +311,6 @@ export class VideoEnhancerController {
     }
     const w = this.bar.offsetWidth || 210;
     const h = this.bar.offsetHeight || 36;
-    // Place subtly in top-left/top-right inset so it stays clear of YouTube's bottom player bar
     const pos = clampToViewport(rect.right - w - 12, rect.top + 12, w, h);
     this.bar.style.left = `${pos.left}px`;
     this.bar.style.top = `${pos.top}px`;
@@ -222,8 +319,15 @@ export class VideoEnhancerController {
   private setSpeed(rate: number): void {
     const video = this.currentVideo;
     if (!video) return;
-    const clamped = Math.max(0.25, Math.min(4, Math.round(rate * 100) / 100));
+    const clamped = clampVideoSpeed(rate);
     video.playbackRate = clamped;
+    const srcKey = video.currentSrc || video.src || `${video.duration || 0}`;
+    this.appliedSrcMap.set(video, srcKey);
+
+    if (this.settings.rememberSpeedBySite && this.host) {
+      this.savedSiteSpeed = clamped;
+      void setSiteVideoSpeed(this.host, clamped);
+    }
     this.syncReadouts();
   }
 
@@ -344,7 +448,12 @@ export class VideoEnhancerController {
     this.hide();
     this.bar?.remove();
     this.bar = null;
+    this.observer.disconnect();
+    this.unwatchSpeeds();
     document.removeEventListener('pointermove', this.onPointerMove);
+    document.removeEventListener('loadedmetadata', this.onMediaLoadOrPlay, true);
+    document.removeEventListener('play', this.onMediaLoadOrPlay, true);
+    document.removeEventListener('ratechange', this.onRateChange, true);
     window.removeEventListener('scroll', this.onViewportChange, true);
     window.removeEventListener('resize', this.onViewportChange);
   }

@@ -6,6 +6,12 @@ import {
   type SettingsPatch,
   type SettingsSection,
 } from './schema';
+import {
+  getSiteVideoSpeeds,
+  sanitizeSiteSpeeds,
+  saveSiteVideoSpeeds,
+  type VideoSiteSpeeds,
+} from './videoSpeeds';
 
 export * from './schema';
 export * from './presets';
@@ -19,6 +25,7 @@ export interface SettingsBackup {
   exportedAt: string;
   settings: Settings;
   dictionary?: string[];
+  videoSiteSpeeds?: VideoSiteSpeeds;
 }
 
 /**
@@ -100,6 +107,7 @@ export async function exportBackup(options: {
     formatVersion: 1,
     exportedAt: new Date().toISOString(),
     settings,
+    videoSiteSpeeds: await getSiteVideoSpeeds(),
   };
   if (options.includeDictionary) {
     backup.dictionary = await getDictionary();
@@ -111,6 +119,7 @@ export async function exportBackup(options: {
 export function parseBackupJson(rawText: string): {
   settings: Settings;
   dictionary: string[] | null;
+  videoSiteSpeeds: VideoSiteSpeeds | null;
   exportedAt: string | null;
 } {
   let parsed: unknown;
@@ -152,8 +161,11 @@ export function parseBackupJson(rawText: string): {
       ].sort((a, b) => a.localeCompare(b))
     : null;
 
+  const videoSiteSpeeds = isPlainObject(parsed.videoSiteSpeeds)
+    ? sanitizeSiteSpeeds(parsed.videoSiteSpeeds)
+    : null;
   const exportedAt = typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null;
-  return { settings, dictionary, exportedAt };
+  return { settings, dictionary, videoSiteSpeeds, exportedAt };
 }
 
 /** Applies a parsed backup to `chrome.storage.sync` (and optionally `userDictionary`). */
@@ -161,10 +173,13 @@ export async function applyBackup(rawText: string): Promise<{
   settings: Settings;
   dictionaryCount: number | null;
 }> {
-  const { settings, dictionary } = parseBackupJson(rawText);
+  const { settings, dictionary, videoSiteSpeeds } = parseBackupJson(rawText);
   await saveSettings(settings);
   if (dictionary !== null) {
     await chrome.storage.local.set({ [DICTIONARY_KEY]: dictionary.slice(-5000) });
+  }
+  if (videoSiteSpeeds !== null) {
+    await saveSiteVideoSpeeds(videoSiteSpeeds);
   }
   return { settings, dictionaryCount: dictionary ? dictionary.length : null };
 }

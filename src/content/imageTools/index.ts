@@ -9,6 +9,7 @@ import { prepareImageDownload } from './convertDownload';
 import { detectImageAtPoint, readLocalImageAsDataUrl, type DetectedImage } from './detector';
 import { HoverZoomController } from './hoverZoom';
 import { OcrModal } from './ocrModal';
+import { QrModal } from './qrModal';
 
 interface ActionDef {
   id: 'search' | 'download' | 'ocr' | 'copy';
@@ -24,9 +25,14 @@ const ACTIONS: readonly ActionDef[] = [
   { id: 'copy', icon: 'copyImage', label: 'Копировать изображение', enabled: (s) => s.copy },
 ];
 
+const QR_HOVER_DELAY_MS = 1000;
+const QR_CACHE_LIMIT = 64;
+
 /**
  * Hover floating toolbar for images (`<img>`, `<picture>`, CSS `background-image`).
- * Supports configurable appearance delay, hide delay, min size, size, opacity and corner.
+ * Supports configurable appearance delay, hide delay, min size, size, opacity, corner,
+ * and an automatic 1-second hover QR detector that reveals a "Сканировать QR" pill
+ * ONLY when the hovered image actually contains a QR code.
  */
 export class ImageToolsController {
   private settings: ImageToolsSettings;
@@ -36,7 +42,18 @@ export class ImageToolsController {
   private pointerInsideToolbar = false;
   private showTimer: number | undefined;
   private hideTimer: number | undefined;
+
+  // 1-second hover QR detection state
+  private qrTimer: number | undefined;
+  private qrHoverTarget: DetectedImage | null = null;
+  private qrScanGen = 0;
+  private activeQrPayload: string | null = null;
+  private qrDivider: HTMLSpanElement | null = null;
+  private qrBtn: HTMLButtonElement | null = null;
+  private readonly qrCache = new Map<string, string | null>();
+
   private readonly ocrModal = new OcrModal();
+  private readonly qrModal = new QrModal();
   private readonly hoverZoom: HoverZoomController;
 
   private readonly onPointerMove: (event: PointerEvent) => void;
@@ -61,6 +78,7 @@ export class ImageToolsController {
         this.handleHoverImage(detected);
       } else {
         this.cancelShow();
+        this.cancelQrWatch();
         if (this.current && !this.pointerInsideToolbar) {
           this.scheduleHide();
         }
@@ -84,6 +102,7 @@ export class ImageToolsController {
 
     this.onPointerLeaveWindow = () => {
       this.cancelShow();
+      this.cancelQrWatch();
       if (!this.pointerInsideToolbar) this.scheduleHide();
     };
 
@@ -100,6 +119,10 @@ export class ImageToolsController {
   updateSettings(settings: ImageToolsSettings): void {
     this.settings = settings;
     this.hoverZoom.setEnabled(settings.hoverZoom);
+    if (!settings.qrScanner) {
+      this.cancelQrWatch();
+      this.clearQrButton();
+    }
     if (!settings.enabled || !this.hasAnyAction()) {
       this.hide();
       return;
@@ -111,11 +134,29 @@ export class ImageToolsController {
     }
   }
 
-  private hasAnyAction(): boolean {
+  private hasStandardAction(): boolean {
     return ACTIONS.some((a) => a.enabled(this.settings));
   }
 
+  private hasAnyAction(): boolean {
+    return this.hasStandardAction() || this.settings.qrScanner;
+  }
+
   private handleHoverImage(detected: DetectedImage): void {
+    // Track 1-second QR hover independently of normal toolbar delay
+    if (this.settings.qrScanner) {
+      this.scheduleQrWatch(detected);
+    }
+
+    if (!this.hasStandardAction()) {
+      // QR-only mode: keep rect updated if QR pill is already visible for this image
+      if (this.current?.element === detected.element && this.toolbar?.dataset.open === 'true') {
+        this.current = detected;
+        this.positionToolbar();
+      }
+      return;
+    }
+
     // Already showing for this exact image — just keep rect fresh.
     if (this.current?.element === detected.element && this.toolbar?.dataset.open === 'true') {
       this.current = detected;
@@ -147,6 +188,72 @@ export class ImageToolsController {
         this.show({ ...target, rect });
       }
     }, delay);
+  }
+
+  private scheduleQrWatch(detected: DetectedImage): void {
+    // Already hovering & tracking this exact image element — just refresh rect
+    if (this.qrHoverTarget?.element === detected.element) {
+      this.qrHoverTarget = detected;
+      return;
+    }
+
+    this.cancelQrWatch();
+    this.clearQrButton();
+    this.qrHoverTarget = detected;
+    const gen = ++this.qrScanGen;
+
+    this.qrTimer = window.setTimeout(() => {
+      this.qrTimer = undefined;
+      const target = this.qrHoverTarget;
+      if (!target || !target.element.isConnected || gen !== this.qrScanGen) return;
+      void this.probeQrForTarget(target, gen);
+    }, QR_HOVER_DELAY_MS);
+  }
+
+  private async probeQrForTarget(target: DetectedImage, gen: number): Promise<void> {
+    const cacheKey = target.url;
+    let payload: string | null;
+
+    if (this.qrCache.has(cacheKey)) {
+      payload = this.qrCache.get(cacheKey) ?? null;
+    } else {
+      try {
+        const localDataUrl = await readLocalImageAsDataUrl(target);
+        if (gen !== this.qrScanGen || !target.element.isConnected) return;
+        payload = await sendToBackground(
+          'image:qr',
+          localDataUrl ? { dataUrl: localDataUrl } : { url: target.url },
+        );
+      } catch {
+        payload = null;
+      }
+
+      if (this.qrCache.size >= QR_CACHE_LIMIT) {
+        const oldest = this.qrCache.keys().next().value;
+        if (oldest !== undefined) this.qrCache.delete(oldest);
+      }
+      this.qrCache.set(cacheKey, payload);
+    }
+
+    if (gen !== this.qrScanGen || !payload || !target.element.isConnected) return;
+    if (
+      this.qrHoverTarget?.element !== target.element &&
+      this.current?.element !== target.element
+    ) {
+      return;
+    }
+
+    const freshRect = target.element.getBoundingClientRect();
+    const freshTarget = { ...target, rect: freshRect };
+
+    if (this.current?.element !== target.element || this.toolbar?.dataset.open !== 'true') {
+      this.show(freshTarget);
+    } else {
+      this.current = freshTarget;
+    }
+    this.activeQrPayload = payload;
+    this.renderQrButton();
+    this.positionToolbar();
   }
 
   private ensureToolbar(): HTMLDivElement {
@@ -181,6 +288,8 @@ export class ImageToolsController {
     const toolbar = this.toolbar;
     if (!toolbar) return;
     toolbar.textContent = '';
+    this.qrDivider = null;
+    this.qrBtn = null;
 
     const iconSize = this.settings.size === 'small' ? 16 : this.settings.size === 'large' ? 20 : 18;
     for (const action of ACTIONS) {
@@ -199,6 +308,45 @@ export class ImageToolsController {
       });
       toolbar.appendChild(btn);
     }
+
+    if (this.activeQrPayload) {
+      this.renderQrButton();
+    }
+  }
+
+  private renderQrButton(): void {
+    const toolbar = this.toolbar;
+    if (!toolbar || !this.activeQrPayload) return;
+    this.clearQrButton();
+
+    if (toolbar.childElementCount > 0) {
+      const divider = document.createElement('span');
+      divider.className = 'bp-divider';
+      toolbar.appendChild(divider);
+      this.qrDivider = divider;
+    }
+
+    const iconSize = this.settings.size === 'small' ? 14 : this.settings.size === 'large' ? 17 : 15;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bp-qr-pill';
+    btn.title = 'Обнаружен QR-код — нажмите, чтобы открыть или скопировать';
+    btn.append(createIcon('qr', iconSize), document.createTextNode('Сканировать QR'));
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!this.activeQrPayload || !this.current) return;
+      this.qrModal.open(this.activeQrPayload, this.current.rect);
+    });
+    toolbar.appendChild(btn);
+    this.qrBtn = btn;
+  }
+
+  private clearQrButton(): void {
+    this.qrDivider?.remove();
+    this.qrDivider = null;
+    this.qrBtn?.remove();
+    this.qrBtn = null;
   }
 
   private applyToolbarStyle(): void {
@@ -210,11 +358,17 @@ export class ImageToolsController {
 
   private show(detected: DetectedImage): void {
     const sameElement = this.current?.element === detected.element;
+    if (!sameElement) {
+      this.activeQrPayload = null;
+      this.clearQrButton();
+    }
     this.current = detected;
 
     const toolbar = this.ensureToolbar();
     this.applyToolbarStyle();
-    if (toolbar.childElementCount === 0) this.rebuildButtons();
+    if (toolbar.childElementCount === 0 && (this.hasStandardAction() || this.activeQrPayload)) {
+      this.rebuildButtons();
+    }
     this.positionToolbar();
 
     if (!sameElement || toolbar.dataset.open !== 'true') {
@@ -304,6 +458,15 @@ export class ImageToolsController {
     }
   }
 
+  private cancelQrWatch(): void {
+    this.qrHoverTarget = null;
+    this.qrScanGen++;
+    if (this.qrTimer !== undefined) {
+      window.clearTimeout(this.qrTimer);
+      this.qrTimer = undefined;
+    }
+  }
+
   private scheduleHide(): void {
     this.cancelHide();
     const delay = Math.max(0, Math.min(1500, this.settings.hideDelay));
@@ -324,6 +487,9 @@ export class ImageToolsController {
   private hide(): void {
     this.cancelShow();
     this.cancelHide();
+    this.cancelQrWatch();
+    this.activeQrPayload = null;
+    this.clearQrButton();
     this.current = null;
     if (this.toolbar) this.toolbar.dataset.open = 'false';
   }
@@ -333,6 +499,7 @@ export class ImageToolsController {
     this.toolbar?.remove();
     this.toolbar = null;
     this.ocrModal.destroy();
+    this.qrModal.destroy();
     this.hoverZoom.destroy();
     document.removeEventListener('pointermove', this.onPointerMove);
     document.removeEventListener('mouseleave', this.onPointerLeaveWindow);

@@ -56,6 +56,7 @@ export interface BackgroundMessages {
     req: { url?: string; dataUrl?: string; prompt?: string };
     res: InlineAiResult;
   };
+  'image:qr': { req: { url?: string; dataUrl?: string }; res: string | null };
   'screen:capture-visible': { req: Record<string, never>; res: string };
   'text:search': { req: { query: string } };
   'text:translate': { req: { text: string; target: string }; res: TranslationResult };
@@ -80,6 +81,7 @@ export interface BackgroundMessages {
 export interface OffscreenMessages {
   'offscreen:ping': { req: Record<string, never>; res: true };
   'offscreen:ocr': { req: { jobId: string; dataUrl: string; languages: string[] }; res: string };
+  'offscreen:qr': { req: { dataUrl: string }; res: string | null };
   'offscreen:clipboard': { req: { text: string } };
 }
 

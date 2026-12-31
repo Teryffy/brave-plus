@@ -31,6 +31,8 @@ export interface ImageToolsSettings {
   downloadFormat: ImageDownloadFormat;
   /** Hold Shift while hovering an image to preview it full-size. */
   hoverZoom: boolean;
+  /** Detect QR codes after hovering an image for ~1 second and show a Scan QR button. */
+  qrScanner: boolean;
 }
 
 export interface TextToolsSettings {
@@ -55,6 +57,8 @@ export interface VideoSettings {
   autoPip: boolean;
   /** Floating video enhancer pill on hover (clean frame capture, speed 0.25x–4x, volume boost). */
   enhancer: boolean;
+  /** Remember and auto-apply playback speed per website hostname. */
+  rememberSpeedBySite: boolean;
 }
 
 export interface AiSettings {
@@ -153,6 +157,7 @@ export const DEFAULT_SETTINGS: Settings = {
     minSize: 100,
     downloadFormat: 'original',
     hoverZoom: true,
+    qrScanner: true,
   },
   textTools: {
     enabled: true,
@@ -166,7 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
     minLength: 1,
     showInInputs: true,
   },
-  video: { autoPip: true, enhancer: true },
+  video: { autoPip: true, enhancer: true, rememberSpeedBySite: true },
   ai: {
     mode: 'inline',
     inlineEngine: 'free',

@@ -9,6 +9,7 @@ import {
   recognizeText,
   recognizeTextWithAi,
   relayOcrProgress,
+  scanQrCode,
   searchWithLens,
   takeLensImage,
 } from './handlers/images';
@@ -38,6 +39,7 @@ registerMessageRouter({
   'image:lens': searchWithLens,
   'image:ocr': recognizeText,
   'image:ocr-ai': recognizeTextWithAi,
+  'image:qr': scanQrCode,
   'screen:capture-visible': captureVisibleTab,
   'lens:take-image': takeLensImage,
   'text:search': googleSearch,

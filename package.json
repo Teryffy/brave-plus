@@ -1,6 +1,6 @@
 {
   "name": "brave-plus",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "description": "Brave+ — image, text, video and tab superpowers for Chromium browsers, designed like a native macOS Tahoe feature.",
   "license": "MIT",
@@ -23,6 +23,7 @@
     "pack": "npm run crx"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "lucide": "^1.97.0",
     "lucide-react": "^1.97.0",
     "react": "^19.3.1",
