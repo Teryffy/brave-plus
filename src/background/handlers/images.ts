@@ -1,3 +1,4 @@
+import { recognizeImageWithAi } from '@/services/ai/visionOcr';
 import { fetchImageAsDataUrl } from '@/services/image/fetchImage';
 import { sendToOffscreen, type EventMessage, type OcrProgress } from '@/shared/messages';
 import { getSettings } from '@/storage/settings';
@@ -67,6 +68,17 @@ export const recognizeText: Handlers['image:ocr'] = async ({ jobId, url, dataUrl
   } finally {
     ocrJobs.delete(jobId);
   }
+};
+
+export const recognizeTextWithAi: Handlers['image:ocr-ai'] = async ({ url, dataUrl, prompt }) => {
+  const image = dataUrl ?? (url ? await fetchImageAsDataUrl(url) : null);
+  if (!image) throw new Error('Нет изображения для ИИ-распознавания');
+  const { ai } = await getSettings();
+  return recognizeImageWithAi(image, ai, prompt);
+};
+
+export const captureVisibleTab: Handlers['screen:capture-visible'] = async (_payload, sender) => {
+  return chrome.tabs.captureVisibleTab(sender.tab?.windowId, { format: 'png' });
 };
 
 export function relayOcrProgress(progress: OcrProgress): void {

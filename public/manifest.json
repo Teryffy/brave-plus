@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Brave+",
   "short_name": "Brave+",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "description": "Инструменты для изображений и текста, перевод, OCR, авто-PiP, исправление опечаток и умные вкладки в стиле macOS.",
   "minimum_chrome_version": "123",
   "icons": {
@@ -55,6 +55,12 @@
         "default": "Alt+Shift+P"
       },
       "description": "Picture-in-Picture для видео на текущей вкладке"
+    },
+    "snip-screen": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Ножницы экрана: выделить область для OCR, копирования или ИИ"
     }
   },
   "content_security_policy": {

@@ -3,9 +3,11 @@ import { getSettings, saveSettings } from '@/storage/settings';
 import { invalidateSiteIndex } from '@/services/search/siteIndex';
 import { registerPromptInjector } from './ai/promptInjector';
 import {
+  captureVisibleTab,
   downloadImage,
   fetchImage,
   recognizeText,
+  recognizeTextWithAi,
   relayOcrProgress,
   searchWithLens,
   takeLensImage,
@@ -24,6 +26,7 @@ import { registerPipCommand } from './pip/pipCommand';
 import { registerMessageRouter } from './router';
 import { registerAddressBarFix } from './search/addressBarFix';
 import { registerOmnibox } from './search/omnibox';
+import { registerSnipCommand } from './snip/snipCommand';
 import { registerSmartTabReturn, seedTabState } from './tabs/smartTabReturn';
 
 // All listeners are registered synchronously at the top level so that events
@@ -34,6 +37,8 @@ registerMessageRouter({
   'image:fetch': fetchImage,
   'image:lens': searchWithLens,
   'image:ocr': recognizeText,
+  'image:ocr-ai': recognizeTextWithAi,
+  'screen:capture-visible': captureVisibleTab,
   'lens:take-image': takeLensImage,
   'text:search': googleSearch,
   'text:translate': translateText,
@@ -57,6 +62,7 @@ registerSmartTabReturn();
 registerPromptInjector();
 registerOmnibox();
 registerPipCommand();
+registerSnipCommand();
 registerAddressBarFix();
 
 chrome.permissions.onAdded.addListener(({ permissions = [] }) => {

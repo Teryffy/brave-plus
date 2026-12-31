@@ -1,5 +1,6 @@
 import {
   BookPlus,
+  Camera,
   Check,
   ChevronDown,
   ChevronUp,
@@ -8,12 +9,15 @@ import {
   Download,
   Ellipsis,
   ExternalLink,
+  Gauge,
   Globe,
   LoaderCircle,
   ScanText,
+  Scissors,
   Search,
   Send,
   Sparkles,
+  Volume2,
   X,
   type IconNode,
 } from 'lucide';
@@ -37,6 +41,10 @@ export const ICONS = {
   expand: ChevronDown,
   external: ExternalLink,
   send: Send,
+  camera: Camera,
+  scissors: Scissors,
+  speed: Gauge,
+  volume: Volume2,
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

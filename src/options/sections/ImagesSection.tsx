@@ -2,17 +2,26 @@ import {
   ClipboardCopy,
   Clock,
   Download,
+  FileImage,
   Maximize2,
   ScanText,
   Search,
   Sparkles,
   TimerOff,
+  ZoomIn,
 } from 'lucide-react';
+import { Notice } from '@/components/Notice';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { SettingGroup, SettingRow } from '@/components/SettingGroup';
 import { Slider } from '@/components/Slider';
 import { Toggle } from '@/components/Toggle';
-import type { PanelPosition, PanelSize, Settings, SettingsPatch } from '@/storage/schema';
+import type {
+  ImageDownloadFormat,
+  PanelPosition,
+  PanelSize,
+  Settings,
+  SettingsPatch,
+} from '@/storage/schema';
 import styles from './shared.module.css';
 
 interface Props {
@@ -24,6 +33,12 @@ const SIZE_OPTIONS: readonly { value: PanelSize; label: string }[] = [
   { value: 'small', label: 'Компактный' },
   { value: 'medium', label: 'Средний' },
   { value: 'large', label: 'Крупный' },
+];
+
+const DOWNLOAD_FORMAT_OPTIONS: readonly { value: ImageDownloadFormat; label: string }[] = [
+  { value: 'original', label: 'Оригинал' },
+  { value: 'png', label: 'PNG' },
+  { value: 'jpeg', label: 'JPG' },
 ];
 
 const POSITION_OPTIONS: readonly { value: PanelPosition; label: string; cls: string }[] = [
@@ -159,6 +174,33 @@ export function ImagesSection({ settings, patch }: Props) {
               disabled={disabled}
               onChange={(copy) => patch({ imageTools: { copy } })}
               ariaLabel="Кнопка копирования изображения"
+            />
+          }
+        />
+        <SettingRow
+          label="Формат скачивания (конвертация WebP / AVIF)"
+          description="Автоматически конвертирует WebP и AVIF в PNG или JPG при сохранении"
+          icon={<FileImage size={17} strokeWidth={1.75} />}
+          disabled={disabled}
+          control={
+            <SegmentedControl
+              value={img.downloadFormat}
+              options={DOWNLOAD_FORMAT_OPTIONS}
+              disabled={disabled}
+              ariaLabel="Формат скачивания изображений"
+              onChange={(downloadFormat) => patch({ imageTools: { downloadFormat } })}
+            />
+          }
+        />
+        <SettingRow
+          label="Hover Zoom по клавише Shift"
+          description="Зажмите Shift при наведении на миниатюру, чтобы увидеть оригинал во весь экран"
+          icon={<ZoomIn size={17} strokeWidth={1.75} />}
+          control={
+            <Toggle
+              checked={img.hoverZoom}
+              onChange={(hoverZoom) => patch({ imageTools: { hoverZoom } })}
+              ariaLabel="Включить Hover Zoom по клавише Shift"
             />
           }
         />
@@ -306,6 +348,14 @@ export function ImagesSection({ settings, patch }: Props) {
           </div>
         </SettingRow>
       </SettingGroup>
+
+      <Notice title="AI Vision OCR и Ножницы экрана (Alt + Shift + S)" tone="info">
+        В окне OCR доступна кнопка <strong>«Точнее (ИИ)»</strong> для сложных фото, мемов и
+        рукописного текста (использует движок из раздела «ИИ»). Сочетание{' '}
+        <span className={styles.kbd}>Alt + Shift + S</span> запускает ножницы области — можно
+        выделить любой фрагмент экрана (включая видео на паузе и PDF) для OCR, копирования или
+        вопроса к ИИ.
+      </Notice>
     </div>
   );
 }

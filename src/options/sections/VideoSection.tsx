@@ -1,4 +1,4 @@
-import { PictureInPicture2, Tv } from 'lucide-react';
+import { Camera, PictureInPicture2, Tv } from 'lucide-react';
 import { Notice } from '@/components/Notice';
 import { SettingGroup, SettingRow } from '@/components/SettingGroup';
 import { Toggle } from '@/components/Toggle';
@@ -25,6 +25,18 @@ export function VideoSection({ settings, patch }: Props) {
               checked={settings.video.autoPip}
               onChange={(autoPip) => patch({ video: { autoPip } })}
               ariaLabel="Автоматический Picture-in-Picture"
+            />
+          }
+        />
+        <SettingRow
+          label="Видео-усилитель при наведении"
+          description="Компактная панель на видео: скриншот чистого кадра (клик — буфер, Shift+клик — PNG), скорость 0.25×–4× и буст громкости до 300%"
+          icon={<Camera size={17} strokeWidth={1.75} />}
+          control={
+            <Toggle
+              checked={settings.video.enhancer}
+              onChange={(enhancer) => patch({ video: { enhancer } })}
+              ariaLabel="Включить видео-усилитель при наведении"
             />
           }
         />

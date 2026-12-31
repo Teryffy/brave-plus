@@ -22,13 +22,25 @@ function translateStatus(status: string): string {
   return STATUS_LABELS[status.toLowerCase()] ?? 'Обработка изображения…';
 }
 
+interface OcrSource {
+  url?: string;
+  dataUrl?: string;
+}
+
+export interface DataUrlRecognizeOptions {
+  useAi?: boolean;
+  prompt?: string;
+  title?: string;
+}
+
 /**
- * Floating draggable macOS Tahoe Liquid Glass HUD for Tesseract OCR results.
+ * Floating draggable macOS Tahoe Liquid Glass HUD for Tesseract OCR + AI Vision results.
  */
 export class OcrModal {
   private modal: HTMLDivElement | null = null;
   private activeJobId = '';
   private lastPct = 5;
+  private lastSource: OcrSource | null = null;
   private progressLabel: HTMLSpanElement | null = null;
   private progressPct: HTMLSpanElement | null = null;
   private progressBar: HTMLDivElement | null = null;
@@ -50,23 +62,105 @@ export class OcrModal {
 
   async recognize(detected: DetectedImage): Promise<void> {
     const jobId = crypto.randomUUID();
-    this.openLoading(detected.rect, jobId);
+    this.openLoading(detected.rect, jobId, 'Распознавание текста (OCR)', 'Загрузка изображения…');
 
     try {
       const dataUrl = await readLocalImageAsDataUrl(detected);
-      const text = await sendToBackground(
-        'image:ocr',
-        dataUrl ? { jobId, dataUrl } : { jobId, url: detected.url },
-      );
+      const source: OcrSource = dataUrl ? { dataUrl } : { url: detected.url };
+      this.lastSource = source;
+      const text = await sendToBackground('image:ocr', { jobId, ...source });
       if (this.activeJobId !== jobId) return;
-      this.renderResult(text);
+      this.renderResult(text, 'Tesseract OCR');
     } catch (error) {
       if (this.activeJobId !== jobId) return;
       this.renderError(errorMessage(error));
     }
   }
 
-  private openLoading(anchorRect: DOMRect, jobId: string): void {
+  async recognizeDataUrl(
+    dataUrl: string,
+    anchorRect: DOMRect,
+    options: DataUrlRecognizeOptions = {},
+  ): Promise<void> {
+    const jobId = crypto.randomUUID();
+    this.lastSource = { dataUrl };
+
+    if (options.useAi) {
+      this.openLoading(
+        anchorRect,
+        jobId,
+        options.title ?? 'Распознавание (AI Vision)',
+        'Анализ изображения через ИИ…',
+        true,
+      );
+      try {
+        const res = await sendToBackground('image:ocr-ai', {
+          dataUrl,
+          prompt: options.prompt,
+        });
+        if (this.activeJobId !== jobId) return;
+        this.renderResult(res.answer, res.engine, true);
+      } catch (error) {
+        if (this.activeJobId !== jobId) return;
+        this.renderError(errorMessage(error), false);
+      }
+      return;
+    }
+
+    this.openLoading(
+      anchorRect,
+      jobId,
+      options.title ?? 'Распознавание текста (OCR)',
+      'Загрузка изображения…',
+    );
+    try {
+      const text = await sendToBackground('image:ocr', { jobId, dataUrl });
+      if (this.activeJobId !== jobId) return;
+      this.renderResult(text, 'Tesseract OCR');
+    } catch (error) {
+      if (this.activeJobId !== jobId) return;
+      this.renderError(errorMessage(error));
+    }
+  }
+
+  private async refineWithAi(): Promise<void> {
+    const source = this.lastSource;
+    const body = this.modal?.querySelector('.bp-ocr-body');
+    if (!source || !this.modal || !body) return;
+
+    const jobId = crypto.randomUUID();
+    this.activeJobId = jobId;
+    body.textContent = '';
+
+    const box = document.createElement('div');
+    box.className = 'bp-progress-box';
+    const row = document.createElement('div');
+    row.className = 'bp-loading';
+    row.style.padding = '0';
+    row.append(
+      createIcon('spinner', 16),
+      document.createTextNode('Уточняем текст через AI Vision…'),
+    );
+    box.appendChild(row);
+    body.appendChild(box);
+
+    try {
+      const res = await sendToBackground('image:ocr-ai', source);
+      if (this.activeJobId !== jobId) return;
+      this.renderResult(res.answer, res.engine, true);
+    } catch (error) {
+      if (this.activeJobId !== jobId) return;
+      this.renderError(errorMessage(error), false);
+    }
+  }
+
+  private openLoading(
+    anchorRect: DOMRect,
+    jobId: string,
+    heading: string,
+    initialLabel: string,
+    indeterminate = false,
+  ): void {
     this.close(true);
     this.activeJobId = jobId;
     this.lastPct = 5;
@@ -75,14 +169,14 @@ export class OcrModal {
     const modal = document.createElement('div');
     modal.className = 'bp-glass bp-glass-popover bp-ocr-modal bp-animated';
     modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-label', 'Распознавание текста (OCR)');
+    modal.setAttribute('aria-label', heading);
 
     const header = document.createElement('div');
     header.className = 'bp-ocr-header';
 
     const title = document.createElement('div');
     title.className = 'bp-panel-title';
-    title.append(createIcon('ocr', 17), document.createTextNode('Распознавание текста (OCR)'));
+    title.append(createIcon(indeterminate ? 'ai' : 'ocr', 17), document.createTextNode(heading));
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
@@ -107,11 +201,11 @@ export class OcrModal {
     labelWrap.className = 'bp-loading';
     labelWrap.style.padding = '0';
     const statusText = document.createElement('span');
-    statusText.textContent = 'Загрузка изображения…';
+    statusText.textContent = initialLabel;
     labelWrap.append(createIcon('spinner', 15), statusText);
 
     const pct = document.createElement('span');
-    pct.textContent = '5%';
+    pct.textContent = indeterminate ? '' : '5%';
 
     progressRow.append(labelWrap, pct);
 
@@ -119,7 +213,7 @@ export class OcrModal {
     track.className = 'bp-progress-track';
     const bar = document.createElement('div');
     bar.className = 'bp-progress-bar';
-    bar.style.width = '5%';
+    bar.style.width = indeterminate ? '68%' : '5%';
     track.appendChild(bar);
 
     progressBox.append(progressRow, track);
@@ -158,7 +252,19 @@ export class OcrModal {
     if (this.progressBar) this.progressBar.style.width = `${pct}%`;
   }
 
-  private renderResult(text: string): void {
+  private buildAiRefineButton(): HTMLButtonElement {
+    const aiBtn = document.createElement('button');
+    aiBtn.type = 'button';
+    aiBtn.className = 'bp-btn-ghost';
+    aiBtn.title = 'Распознать картинку точнее через AI Vision (Gemini / OpenAI / ИИ)';
+    aiBtn.append(createIcon('ai', 14), document.createTextNode('Точнее (ИИ)'));
+    aiBtn.addEventListener('click', () => {
+      void this.refineWithAi();
+    });
+    return aiBtn;
+  }
+
+  private renderResult(text: string, engineLabel?: string, alreadyAi = false): void {
     const body = this.modal?.querySelector('.bp-ocr-body');
     if (!this.modal || !body) return;
     body.textContent = '';
@@ -169,6 +275,14 @@ export class OcrModal {
       empty.style.fontSize = '13px';
       empty.textContent = 'На изображении не удалось обнаружить читаемый текст.';
       body.appendChild(empty);
+
+      if (!alreadyAi && this.lastSource) {
+        const footer = document.createElement('div');
+        footer.className = 'bp-panel-footer';
+        footer.style.marginTop = '10px';
+        footer.append(document.createElement('span'), this.buildAiRefineButton());
+        body.appendChild(footer);
+      }
       return;
     }
 
@@ -184,12 +298,21 @@ export class OcrModal {
 
     const meta = document.createElement('span');
     meta.className = 'bp-popover-meta';
-    meta.textContent = `Символов: ${text.length}`;
+    meta.textContent = engineLabel
+      ? `${engineLabel} · ${text.length} симв.`
+      : `Символов: ${text.length}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'bp-ai-footer-btns';
+
+    if (!alreadyAi && this.lastSource) {
+      actions.appendChild(this.buildAiRefineButton());
+    }
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'bp-btn-primary';
-    copyBtn.append(createIcon('copy', 15), document.createTextNode('Копировать текст'));
+    copyBtn.append(createIcon('copy', 15), document.createTextNode('Копировать'));
     copyBtn.addEventListener('click', () => {
       void (async () => {
         try {
@@ -200,7 +323,7 @@ export class OcrModal {
           window.setTimeout(() => {
             if (!copyBtn.isConnected) return;
             copyBtn.textContent = '';
-            copyBtn.append(createIcon('copy', 15), document.createTextNode('Копировать текст'));
+            copyBtn.append(createIcon('copy', 15), document.createTextNode('Копировать'));
           }, 1800);
         } catch (error) {
           getTahoeHost().toast(errorMessage(error), 'error');
@@ -208,12 +331,13 @@ export class OcrModal {
       })();
     });
 
-    footer.append(meta, copyBtn);
+    actions.appendChild(copyBtn);
+    footer.append(meta, actions);
     body.appendChild(footer);
     textarea.focus();
   }
 
-  private renderError(message: string): void {
+  private renderError(message: string, offerAi = true): void {
     const body = this.modal?.querySelector('.bp-ocr-body');
     if (!body) return;
     body.textContent = '';
@@ -221,6 +345,14 @@ export class OcrModal {
     err.className = 'bp-error';
     err.textContent = message;
     body.appendChild(err);
+
+    if (offerAi && this.lastSource) {
+      const footer = document.createElement('div');
+      footer.className = 'bp-panel-footer';
+      footer.style.marginTop = '10px';
+      footer.append(document.createElement('span'), this.buildAiRefineButton());
+      body.appendChild(footer);
+    }
   }
 
   private attachDrag(handle: HTMLElement, modal: HTMLElement): void {
@@ -270,6 +402,7 @@ export class OcrModal {
 
   destroy(): void {
     this.close(true);
+    this.lastSource = null;
     chrome.runtime.onMessage.removeListener(this.onRuntimeMessage);
     window.removeEventListener('keydown', this.onKeyDown);
   }

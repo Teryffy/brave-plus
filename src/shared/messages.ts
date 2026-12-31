@@ -52,6 +52,11 @@ export interface BackgroundMessages {
   'image:fetch': { req: { url: string }; res: string };
   'image:lens': { req: { url?: string; dataUrl?: string } };
   'image:ocr': { req: { jobId: string; url?: string; dataUrl?: string }; res: string };
+  'image:ocr-ai': {
+    req: { url?: string; dataUrl?: string; prompt?: string };
+    res: InlineAiResult;
+  };
+  'screen:capture-visible': { req: Record<string, never>; res: string };
   'text:search': { req: { query: string } };
   'text:translate': { req: { text: string; target: string }; res: TranslationResult };
   'ai:ask': { req: { text: string; customPrompt?: string } };
@@ -81,6 +86,7 @@ export interface OffscreenMessages {
 /** Fire-and-forget events pushed to content scripts / pages. */
 export interface EventMessages {
   'ocr:progress': OcrProgress;
+  'snip:start': { screenshotDataUrl: string };
 }
 
 type Payload<M, K extends keyof M> = M[K] extends { req: infer R } ? R : never;

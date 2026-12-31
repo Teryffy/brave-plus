@@ -3,6 +3,7 @@ import type { AccentColorId, StylePresetId } from './presets';
 
 export type PanelPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type PanelSize = 'small' | 'medium' | 'large';
+export type ImageDownloadFormat = 'original' | 'png' | 'jpeg';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type RadiusScale = 'compact' | 'normal' | 'round';
 export type TabReturnMode = 'source' | 'last-active' | 'default';
@@ -26,6 +27,10 @@ export interface ImageToolsSettings {
   hideDelay: number;
   /** Minimum image width & height in CSS px (60–300). */
   minSize: number;
+  /** Convert downloaded images (e.g. WebP/AVIF) to PNG or JPEG, or keep original. */
+  downloadFormat: ImageDownloadFormat;
+  /** Hold Shift while hovering an image to preview it full-size. */
+  hoverZoom: boolean;
 }
 
 export interface TextToolsSettings {
@@ -48,6 +53,8 @@ export interface TextToolsSettings {
 
 export interface VideoSettings {
   autoPip: boolean;
+  /** Floating video enhancer pill on hover (clean frame capture, speed 0.25x–4x, volume boost). */
+  enhancer: boolean;
 }
 
 export interface AiSettings {
@@ -144,6 +151,8 @@ export const DEFAULT_SETTINGS: Settings = {
     hoverDelay: 320,
     hideDelay: 220,
     minSize: 100,
+    downloadFormat: 'original',
+    hoverZoom: true,
   },
   textTools: {
     enabled: true,
@@ -157,7 +166,7 @@ export const DEFAULT_SETTINGS: Settings = {
     minLength: 1,
     showInInputs: true,
   },
-  video: { autoPip: true },
+  video: { autoPip: true, enhancer: true },
   ai: {
     mode: 'inline',
     inlineEngine: 'free',

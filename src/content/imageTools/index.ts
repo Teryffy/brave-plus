@@ -5,7 +5,9 @@ import { getTahoeHost } from '../ui/host';
 import { createIcon, type IconName } from '../ui/icons';
 import { positionInCorner } from '../ui/position';
 import { copyImageToClipboard } from './copyImage';
+import { prepareImageDownload } from './convertDownload';
 import { detectImageAtPoint, readLocalImageAsDataUrl, type DetectedImage } from './detector';
+import { HoverZoomController } from './hoverZoom';
 import { OcrModal } from './ocrModal';
 
 interface ActionDef {
@@ -35,6 +37,7 @@ export class ImageToolsController {
   private showTimer: number | undefined;
   private hideTimer: number | undefined;
   private readonly ocrModal = new OcrModal();
+  private readonly hoverZoom: HoverZoomController;
 
   private readonly onPointerMove: (event: PointerEvent) => void;
   private readonly onViewportChange: () => void;
@@ -42,6 +45,7 @@ export class ImageToolsController {
 
   constructor(settings: ImageToolsSettings) {
     this.settings = settings;
+    this.hoverZoom = new HoverZoomController(settings.hoverZoom);
 
     this.onPointerMove = rafThrottle((event: PointerEvent) => {
       if (!this.settings.enabled || !this.hasAnyAction()) return;
@@ -89,8 +93,13 @@ export class ImageToolsController {
     window.addEventListener('resize', this.onViewportChange, { passive: true });
   }
 
+  getOcrModal(): OcrModal {
+    return this.ocrModal;
+  }
+
   updateSettings(settings: ImageToolsSettings): void {
     this.settings = settings;
+    this.hoverZoom.setEnabled(settings.hoverZoom);
     if (!settings.enabled || !this.hasAnyAction()) {
       this.hide();
       return;
@@ -259,10 +268,14 @@ export class ImageToolsController {
         }
         case 'download': {
           setIcon('spinner');
-          const dataUrl = await readLocalImageAsDataUrl(target);
-          await sendToBackground('image:download', { url: dataUrl ?? target.url });
+          const prepared = await prepareImageDownload(target, this.settings.downloadFormat);
+          await sendToBackground('image:download', prepared);
           flashSuccess();
-          getTahoeHost().toast('Изображение загружается', 'success');
+          const fmtTag =
+            this.settings.downloadFormat === 'original'
+              ? ''
+              : ` (${this.settings.downloadFormat.toUpperCase()})`;
+          getTahoeHost().toast(`Изображение загружается${fmtTag}`, 'success');
           break;
         }
         case 'ocr': {
@@ -320,6 +333,7 @@ export class ImageToolsController {
     this.toolbar?.remove();
     this.toolbar = null;
     this.ocrModal.destroy();
+    this.hoverZoom.destroy();
     document.removeEventListener('pointermove', this.onPointerMove);
     document.removeEventListener('mouseleave', this.onPointerLeaveWindow);
     window.removeEventListener('scroll', this.onViewportChange, true);

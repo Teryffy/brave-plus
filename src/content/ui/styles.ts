@@ -1100,4 +1100,156 @@ export const TAHOE_SHADOW_CSS = /* css */ `
 .bp-search-close {
   margin-left: auto;
 }
+
+/* Screen Snip Overlay (Alt+Shift+S) */
+.bp-snip-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  cursor: crosshair;
+  background: rgba(10, 14, 24, 0.34);
+  z-index: 2147483647;
+  user-select: none;
+}
+
+.bp-snip-hint {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.bp-snip-box {
+  position: fixed;
+  border: 2px solid var(--bp-accent);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 9999px rgba(10, 14, 24, 0.44), 0 8px 28px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  display: none;
+}
+
+.bp-snip-size {
+  position: absolute;
+  top: -28px;
+  left: 0;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bp-snip-actions {
+  z-index: 2147483647;
+  gap: 4px;
+  padding: 5px 6px;
+}
+
+/* Hover Zoom Preview (hold Shift on image) */
+.bp-zoom-card {
+  position: fixed;
+  z-index: 2147483646;
+  padding: 6px;
+  border-radius: 18px;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: min(86vw, 1100px);
+  max-height: min(86vh, 840px);
+}
+
+.bp-zoom-img {
+  display: block;
+  max-width: min(84vw, 1080px);
+  max-height: min(80vh, 790px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.bp-zoom-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--bp-text-muted);
+}
+
+/* Video Enhancer floating pill */
+.bp-video-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  z-index: 2147483645;
+}
+
+.bp-video-val {
+  appearance: none;
+  border: none;
+  margin: 0;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--bp-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.bp-video-val:hover {
+  background: var(--bp-btn-hover);
+}
+
+.bp-video-val[data-active='true'] {
+  background: var(--bp-accent-soft);
+  color: var(--bp-accent);
+}
+
+.bp-video-step {
+  appearance: none;
+  border: none;
+  margin: 0;
+  width: 24px;
+  height: 28px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.bp-video-step:hover {
+  background: var(--bp-btn-hover);
+  color: var(--bp-text);
+}
 `;
